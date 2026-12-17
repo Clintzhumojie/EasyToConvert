@@ -1,0 +1,24 @@
+//
+//  ExternalTool.swift
+//  EasyToConvert
+//
+//  Created by clint on 2026/12/17.
+//
+
+import Foundation
+
+struct ToolDownload: Sendable {
+    let architecture: String
+    let asset: String
+    let sha256: String
+}
+
+struct ExternalTool: Identifiable, Sendable {
+    let id: String
+    let displayName: String
+    let verifyArguments: [String]
+    let expectedOutput: String
+    let candidatePaths: [String]
+    let managedExecutableRelativePath: String
+    let downloads: [ToolDownload]
+}

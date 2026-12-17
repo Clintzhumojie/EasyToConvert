@@ -1,0 +1,22 @@
+{
+  "categories": [
+    {
+      "id": "image",
+      "titleKey": "format.category.image",
+      "formats": [
+        { "id": "jpg", "title": "JPG" },
+        { "id": "jpeg", "title": "JPEG" },
+        { "id": "png", "title": "PNG" },
+        { "id": "webp", "title": "WEBP" },
+        { "id": "gif", "title": "GIF" },
+        { "id": "bmp", "title": "BMP" },
+        { "id": "tiff", "title": "TIFF" },
+        { "id": "ico", "title": "ICO" },
+        { "id": "pcx", "title": "PCX" },
+        { "id": "tga", "title": "TGA" },
+        { "id": "avif", "title": "AVIF" },
+        { "id": "pdf", "title": "PDF" }
+      ]
+    }
+  ]
+}

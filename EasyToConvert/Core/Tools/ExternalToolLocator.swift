@@ -1,0 +1,56 @@
+//
+//  ExternalToolLocator.swift
+//  EasyToConvert
+//
+//  Created by clint on 2026/12/17.
+//
+
+import Foundation
+
+struct ExternalToolLocator {
+    func locate(_ tool: ExternalTool) -> URL? {
+        for url in candidates(for: tool) where isValid(url, tool: tool) {
+            return url
+        }
+        return nil
+    }
+    
+    private func candidates(for tool: ExternalTool) -> [URL] {
+        var urls: [URL] = []
+        let managedRoot = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".EasyToConvert", isDirectory: true)
+            .appendingPathComponent(tool.id, isDirectory: true)
+        urls.append(managedRoot.appendingPathComponent(tool.managedExecutableRelativePath))
+        urls.append(contentsOf: tool.candidatePaths.map({
+            URL(fileURLWithPath: $0)
+        }))
+        let path = ProcessInfo.processInfo.environment["PATH"] ?? ""
+        for directory in path.split(separator: ":") {
+            urls.append(URL(fileURLWithPath: String(directory)).appendingPathComponent(tool.id))
+        }
+        return urls
+    }
+    
+    private func isValid(_ url: URL, tool: ExternalTool) -> Bool {
+        
+        guard FileManager.default.isExecutableFile(atPath: url.path) else {
+            return false
+        }
+        
+        let process = Process()
+        process.executableURL = url
+        process.arguments = tool.verifyArguments
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = output
+        do {
+            try process.run()
+            process.waitUntilExit()
+        } catch {
+            return false
+        }
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        let text = String(data: data, encoding: .utf8) ?? ""
+        return process.terminationStatus == 0 && text.contains(tool.expectedOutput)
+    }
+}
