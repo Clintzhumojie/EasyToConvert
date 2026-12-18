@@ -21,50 +21,26 @@ struct ConversionView: View {
         .padding(20)
         .frame(minWidth: 420, minHeight: 480)
         .background(Color(white:1))
+        .environment(\.colorScheme, .light)
     }
     
     private var dropArea: some View {
-        Group {
-            if viewModel.items.isEmpty {
-                VStack(spacing: 16) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 36))
-                        .foregroundStyle(.secondary)
-                    Text(L10n.text("conversion.dropHint"))
-                        .multilineTextAlignment(.center)
-                        .font(.title)
-                        .foregroundStyle(.secondary)
-                }
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(viewModel.items) { item in
-                            HStack {
-                                Text(item.sourceURL.lastPathComponent)
-                                Spacer()
-                                statusText(for: item.status)
-                            }
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(16)
-                }
+        ConversionContentSelector()
+            .content(for: viewModel)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                viewModel.addFiles(ImageFilePicker.pickImages())
             }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            viewModel.addFiles(ImageFilePicker.pickImages())
-        }
-        .dropDestination(for: URL.self) { urls, _ in
-            viewModel.addFiles(urls)
-            return true
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
-                .foregroundStyle(.secondary.opacity(0.5))
-        }
+            .dropDestination(for: URL.self) { urls, _ in
+                viewModel.addFiles(urls)
+                return true
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
+                    .foregroundStyle(.secondary.opacity(0.5))
+            }
     }
     
     private var bottomBar: some View {
@@ -172,21 +148,4 @@ struct ConversionView: View {
         
     }
     
-    @ViewBuilder
-    private func statusText(for status: ConversionStatus) -> some View {
-        switch status {
-        case .waiting:
-            EmptyView()
-        case .converting:
-            Text(L10n.text("conversion.converting"))
-                .foregroundStyle(.secondary)
-        case .succeeded(let url):
-            Text(url.lastPathComponent)
-                .foregroundStyle(.green)
-        case .failed:
-            Text(L10n.text("conversion.failed"))
-                .foregroundStyle(.red)
-            
-        }
-    }
 }

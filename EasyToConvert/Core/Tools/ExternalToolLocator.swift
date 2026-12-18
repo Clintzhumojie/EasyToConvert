@@ -8,12 +8,18 @@
 import Foundation
 
 struct ExternalToolLocator {
+    private static var cachedURLs: [String: URL] = [:]
+
     func locate(_ tool: ExternalTool) -> URL? {
-        for url in candidates(for: tool) where isValid(url, tool: tool) {
-            return url
-        }
-        return nil
-    }
+         if let cached = Self.cachedURLs[tool.id] {
+             return cached
+         }
+         for url in candidates(for: tool) where isValid(url, tool: tool) {
+             Self.cachedURLs[tool.id] = url
+             return url
+         }
+         return nil
+     }
     
     private func candidates(for tool: ExternalTool) -> [URL] {
         var urls: [URL] = []

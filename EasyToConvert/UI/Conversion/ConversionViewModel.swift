@@ -17,6 +17,8 @@ final class ConversionViewModel {
     private let batchConverter: BatchConverter
     private(set) var compressionLevel = 0.0
     private(set) var isCompressionCustomized = false
+    private(set) var previewURL: URL?
+    private var previewGeneration = 0
     
     init(
         catalog: FormatCatalog,
@@ -83,5 +85,40 @@ final class ConversionViewModel {
                                                 strength: compressionLevel,
                                                 isCustomized: isCompressionCustomized
                                              )))
+    }
+    
+    func updatePreview() async {
+        previewGeneration += 1
+        let generation = previewGeneration
+
+        guard items.count == 1,
+              let source = items.first?.sourceURL,
+              let format = selectedOutputFormat else {
+            previewURL = nil
+            return
+        }
+
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("EasyToConvertPreview", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let destination = folder.appendingPathComponent("preview-\(generation).\(format.fileExtension)")
+
+        let converter = converterFactory.makeConverter(for: format)
+        let options = ConversionOptions(
+            qulity: 0.9,
+            compression: CompressionSetting(
+                strength: compressionLevel,
+                isCustomized: isCompressionCustomized
+            )
+        )
+
+        do {
+            let output = try await converter.convert(source, to: destination, options: options)
+            guard generation == previewGeneration else { return }
+            previewURL = output
+        } catch {
+            guard generation == previewGeneration else { return }
+            previewURL = nil
+        }
     }
 }
