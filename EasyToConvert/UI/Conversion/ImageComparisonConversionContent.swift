@@ -70,6 +70,7 @@ private struct ImageComparisonConversionView: View {
                 }
                 .frame(width: rect.width, height: rect.height)
                 .position(x: rect.midX, y: rect.midY)
+                comparisonLabels
             }
             .frame(width: container.width, height: container.height)
             .contentShape(Rectangle())
@@ -81,7 +82,6 @@ private struct ImageComparisonConversionView: View {
                     }
             )
         }
-        .padding(16)
         .task(id: previewKey) {
             try? await Task.sleep(for: .milliseconds(180))
             guard !Task.isCancelled else { return }
@@ -94,16 +94,79 @@ private struct ImageComparisonConversionView: View {
               container.width > 0, container.height > 0 else {
             return CGRect(origin: .zero, size: container)
         }
-        let scale = min(container.width / imageSize.width, container.height / imageSize.height)
-        let size = CGSize(width: imageSize.width * scale, height: imageSize.height * scale)
+
+        var width = container.width
+        var height = width * imageSize.height / imageSize.width
+        if height > container.height {
+            height = container.height
+            width = height * imageSize.width / imageSize.height
+        }
+
         return CGRect(
-            x: (container.width - size.width) / 2,
-            y: (container.height - size.height) / 2,
-            width: size.width,
-            height: size.height
+            x: (container.width - width) / 2,
+            y: (container.height - height) / 2,
+            width: width,
+            height: height
         )
     }
+    
+    private var comparisonLabels: some View {
+        HStack(alignment: .top) {
+            if let beforeBytes = fileSize(at: viewModel.items.first?.sourceURL) {
+                labelText("\(L10n.text("conversion.before")) · \(sizeText(beforeBytes))")
+            }
+            Spacer()
+            if viewModel.isPreviewUpdating {
+                labelText(L10n.text("conversion.previewUpdating"))
+            } else if let beforeBytes = fileSize(at: viewModel.items.first?.sourceURL),
+                      let afterBytes = fileSize(at: viewModel.previewURL) {
+                labelText("\(L10n.text("conversion.after")) · \(sizeText(afterBytes)) · \(changeText(before: beforeBytes, after: afterBytes))")
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
 
+    private func labelText(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(Color.black.opacity(0.72))
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+
+    private func fileSize(at url: URL?) -> Int64? {
+        guard let url,
+              let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize else {
+            return nil
+        }
+        return Int64(size)
+    }
+
+    private func sizeText(_ bytes: Int64) -> String {
+        if bytes < 1_000_000 {
+            return String(format: "%.1f KB", locale: Locale(identifier: "en_US_POSIX"), Double(bytes) / 1000)
+        }
+        return String(format: "%.1f MB", locale: Locale(identifier: "en_US_POSIX"), Double(bytes) / 1_000_000)
+    }
+
+    private func changeText(before: Int64, after: Int64) -> String {
+        guard before > 0 else { return "" }
+        if before == after {
+            return L10n.text("conversion.sameSize")
+        }
+        let percent = abs(Double(after - before) / Double(before) * 100)
+        let direction = after > before
+            ? L10n.text("conversion.larger")
+            : L10n.text("conversion.smaller")
+        if percent < 0.1 {
+            return "<0.1% \(direction)"
+        }
+        return String(format: "%.1f%% %@", locale: Locale(identifier: "en_US_POSIX"), percent, direction)
+    }
+    
     private func image(at url: URL?) -> NSImage? {
         guard let url else { return nil }
         return NSImage(contentsOf: url)

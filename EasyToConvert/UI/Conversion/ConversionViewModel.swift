@@ -13,11 +13,12 @@ final class ConversionViewModel {
     let catalog: FormatCatalog
     private(set) var selectedFormatID: String?
     private(set) var items: [ConversionItem] = []
-    private let converterFactory: ImageConverterMaking
-    private let batchConverter: BatchConverter
     private(set) var compressionLevel = 0.0
     private(set) var isCompressionCustomized = false
     private(set) var previewURL: URL?
+    private(set) var isPreviewUpdating = true
+    private let converterFactory: ImageConverterMaking
+    private let batchConverter: BatchConverter
     private var previewGeneration = 0
     
     init(
@@ -37,15 +38,19 @@ final class ConversionViewModel {
     func setCompressionLevel(_ value: Double) {
         self.compressionLevel = min(max(value,0), 1)
         isCompressionCustomized = true
+        isPreviewUpdating = true
+
     }
     
     func resetCompression() {
         compressionLevel = 0
         isCompressionCustomized = false
+        isPreviewUpdating = true
     }
     
     func selectFormat(id: String) {
         selectedFormatID = id
+        isPreviewUpdating = true
     }
     
     var selectedTitle: String {
@@ -95,6 +100,7 @@ final class ConversionViewModel {
               let source = items.first?.sourceURL,
               let format = selectedOutputFormat else {
             previewURL = nil
+            isPreviewUpdating = false
             return
         }
 
@@ -116,9 +122,11 @@ final class ConversionViewModel {
             let output = try await converter.convert(source, to: destination, options: options)
             guard generation == previewGeneration else { return }
             previewURL = output
+            isPreviewUpdating = false
         } catch {
             guard generation == previewGeneration else { return }
             previewURL = nil
+            isPreviewUpdating = false
         }
     }
 }

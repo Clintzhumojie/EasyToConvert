@@ -4,6 +4,38 @@
     "brew install imagemagick" : {
 
     },
+    "conversion.after" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩后"
+          }
+        }
+      }
+    },
+    "conversion.before" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩前"
+          }
+        }
+      }
+    },
     "conversion.convert" : {
       "localizations" : {
         "en" : {
@@ -87,6 +119,38 @@
         }
       }
     },
+    "conversion.larger" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "larger"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更大"
+          }
+        }
+      }
+    },
+    "conversion.previewUpdating" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating preview…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在更新预览…"
+          }
+        }
+      }
+    },
     "conversion.reset" : {
       "localizations" : {
         "en" : {
@@ -103,6 +167,22 @@
         }
       }
     },
+    "conversion.sameSize" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same size"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大小相同"
+          }
+        }
+      }
+    },
     "conversion.selectFormat" : {
       "localizations" : {
         "en" : {
@@ -115,6 +195,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择..."
+          }
+        }
+      }
+    },
+    "conversion.smaller" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "smaller"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更小"
           }
         }
       }
@@ -151,6 +247,9 @@
           }
         }
       }
+    },
+    "Key" : {
+      "extractionState" : "manual"
     },
     "tool.setup.checking" : {
       "localizations" : {
