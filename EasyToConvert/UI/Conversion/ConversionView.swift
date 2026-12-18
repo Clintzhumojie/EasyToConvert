@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ConversionView: View {
     let viewModel: ConversionViewModel
+    @State private var isFormatMenuOpen = false
     
     var body: some View {
         VStack(spacing: 16) {
@@ -85,27 +86,97 @@ struct ConversionView: View {
     }
     
     private var formatMenu: some View {
-        Menu {
-            ForEach(viewModel.catalog.categories) { category in
-                Section(L10n.text(String.LocalizationValue(category.titleKey))) {
-                    ForEach(category.formats) { format in
-                        Button(format.title) {
-                            viewModel.selectFormat(id: format.id)
+        Button {
+            isFormatMenuOpen.toggle()
+        } label: {
+            HStack(spacing: 0) {
+                Rectangle()
+                    .fill(Color.black.opacity(0.28))
+                    .frame(width: 1, height: 22)
+                    .padding(.leading, 16)
+                Spacer()
+                Text(viewModel.selectedTitle)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(Color(white: 0.12))
+                Spacer()
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color(white: 0.12))
+                    .padding(.trailing, 14)
+            }
+            .frame(width: 180, height: 48)
+            .background(Color(red: 0.96, green: 0.84, blue: 0.36))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .bottom) {
+            if isFormatMenuOpen {
+                formatMenuPanel
+                    .offset(y: -56)
+            }
+        }
+        .zIndex(1)
+    }
+    
+    private var recommendedFormats: [FormatItem] {
+        let available = viewModel.catalog.categories.flatMap(\.formats)
+        let ids = FormatRecommendation.recommendedIDs(
+            for: viewModel.items.map(\.sourceURL),
+            available: available.map(\.id)
+        )
+        return ids.compactMap { id in available.first { $0.id == id } }
+    }
+    
+    private var formatMenuPanel: some View {
+        let recommendedIDs = Set(recommendedFormats.map(\.id))
+        return ScrollView {
+            VStack(spacing: 0) {
+                if !recommendedFormats.isEmpty {
+                    Text(L10n.text("conversion.recommended"))
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Color(white: 0.15))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(Color(red: 0.93, green: 0.80, blue: 0.30))
+                    ForEach(recommendedFormats) { format in
+                        formatMenuRow(format)
+                    }
+                }
+                ForEach(viewModel.catalog.categories) { category in
+                    let rest = category.formats.filter { !recommendedIDs.contains($0.id) }
+                    if !rest.isEmpty {
+                        Text(L10n.text(String.LocalizationValue(category.titleKey)))
+                            .font(.system(size: 14, weight: .medium))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                        ForEach(rest) { format in
+                            formatMenuRow(format)
                         }
                     }
                 }
             }
-        } label: {
-            HStack {
-                Text(viewModel.selectedTitle)
-                    .font(.system(size: 16))
-            }
         }
-        .frame(width: 160, height: 48)
-        .menuStyle(.borderlessButton)
-        .background(Color.yellow)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .frame(width: 190, height: 320)
+        .background(Color(red: 0.96, green: 0.84, blue: 0.36))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .shadow(radius: 8)
     }
+    
+    private func formatMenuRow(_ format: FormatItem) -> some View {
+        Button {
+            viewModel.selectFormat(id: format.id)
+            isFormatMenuOpen = false
+        } label: {
+            Text(format.title)
+                .font(.system(size: 16))
+                .foregroundStyle(Color(white: 0.12))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+        }
+        .buttonStyle(.plain)
+    }
+    
+    
     
     private var sliderMenuBar: some View {
         HStack(spacing: 14) {
