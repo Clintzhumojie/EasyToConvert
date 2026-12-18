@@ -11,6 +11,14 @@ struct ToolDownload: Sendable {
     let architecture: String
     let asset: String
     let sha256: String
+    let url: URL?
+    
+    init(architecture: String, asset: String, sha256: String, url: URL? = nil) {
+        self.architecture = architecture
+        self.asset = asset
+        self.sha256 = sha256
+        self.url = url
+    }
 }
 
 struct ExternalTool: Identifiable, Sendable {

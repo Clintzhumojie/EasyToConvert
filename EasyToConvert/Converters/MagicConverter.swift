@@ -36,6 +36,10 @@ struct MagicConverter: FileConverter {
             throw ConversionError.cannotRead
         }
         var arguments = [source.path]
+        arguments += MagickCompressionArguments.make(
+            for: options.compression,
+            outputExtension: destination.pathExtension
+        )
         if destination.pathExtension.lowercased() == "ico" {
             arguments += [
                 "-resize", "48x48",

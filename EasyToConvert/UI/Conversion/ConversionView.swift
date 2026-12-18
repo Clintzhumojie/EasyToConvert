@@ -13,7 +13,9 @@ struct ConversionView: View {
     var body: some View {
         VStack(spacing: 16) {
             dropArea
-            sliderMenuBar
+            if !viewModel.items.isEmpty {
+                sliderMenuBar
+            }
             bottomBar
         }
         .padding(20)
@@ -148,10 +150,15 @@ struct ConversionView: View {
                 .foregroundStyle(Color(white: 0.25))
             
             Button {
+                viewModel.resetCompression()
                 
             } label: {
-                let title = viewModel.compressionLevel == 0 ? L10n.text("conversion.default") : L10n.text("conversion.reset")
-                let titleColor = viewModel.compressionLevel == 0 ? Color(white: 0.45) : Color(white: 0.15)
+                let title = viewModel.isCompressionCustomized
+                    ? L10n.text("conversion.reset")
+                    : L10n.text("conversion.default")
+                let titleColor = viewModel.isCompressionCustomized
+                    ? Color(white: 0.15)
+                    : Color(white: 0.45)
                 Text(title)
                     .font(.system(size: 13))
                     .foregroundStyle(titleColor)
@@ -183,7 +190,3 @@ struct ConversionView: View {
         }
     }
 }
-
-//#Preview {
-//    ConversionView(viewModel: ConversionViewModel(catalog: FormatCatalog(categories: [])))
-//}

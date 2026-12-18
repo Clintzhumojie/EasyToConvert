@@ -95,8 +95,13 @@ struct ExternalToolInstaller {
     }
     
     private func downloadURL(for tool: ExternalTool) -> URL? {
-        guard let item = download(for: tool),
-              let base = source.fallbackBaseURL,
+        guard let item = download(for: tool) else {
+            return nil
+        }
+        if let url = item.url {
+            return url
+        }
+        guard let base = source.fallbackBaseURL,
               !source.defaultBundle.isEmpty else {
             return nil
         }

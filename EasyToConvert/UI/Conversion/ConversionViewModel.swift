@@ -16,6 +16,7 @@ final class ConversionViewModel {
     private let converterFactory: ImageConverterMaking
     private let batchConverter: BatchConverter
     private(set) var compressionLevel = 0.0
+    private(set) var isCompressionCustomized = false
     
     init(
         catalog: FormatCatalog,
@@ -33,8 +34,13 @@ final class ConversionViewModel {
     
     func setCompressionLevel(_ value: Double) {
         self.compressionLevel = min(max(value,0), 1)
+        isCompressionCustomized = true
     }
     
+    func resetCompression() {
+        compressionLevel = 0
+        isCompressionCustomized = false
+    }
     
     func selectFormat(id: String) {
         selectedFormatID = id
@@ -73,6 +79,9 @@ final class ConversionViewModel {
                                              converter: converter,
                                              outputFolder: outputFolder,
                                              format: format,
-                                             options: ConversionOptions(qulity: 0.9))
+                                             options: ConversionOptions(qulity: 0.9, compression: CompressionSetting(
+                                                strength: compressionLevel,
+                                                isCustomized: isCompressionCustomized
+                                             )))
     }
 }
