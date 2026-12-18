@@ -10,6 +10,7 @@ import SwiftUI
 struct ConversionView: View {
     let viewModel: ConversionViewModel
     @State private var isFormatMenuOpen = false
+    @State private var isSliderEditing = false
     
     var body: some View {
         VStack(spacing: 16) {
@@ -23,6 +24,11 @@ struct ConversionView: View {
         .frame(minWidth: 420, minHeight: 480)
         .background(Color(white:1))
         .environment(\.colorScheme, .light)
+        .overlay {
+            if showsPreviewLoading {
+                previewLoadingOverlay
+            }
+        }
     }
     
     private var dropArea: some View {
@@ -176,6 +182,24 @@ struct ConversionView: View {
         .buttonStyle(.plain)
     }
     
+    private var showsPreviewLoading: Bool {
+        viewModel.items.count == 1
+            && viewModel.selectedOutputFormat != nil
+            && viewModel.isPreviewUpdating
+            && !isSliderEditing
+    }
+    
+    private var previewLoadingOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.28)
+            ProgressView()
+                .controlSize(.large)
+                .tint(.white)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { }
+    }
+    
     
     
     private var sliderMenuBar: some View {
@@ -184,13 +208,16 @@ struct ConversionView: View {
                 .font(.system(size: 14))
                 .foregroundStyle(Color(white: 0.25))
             
-           Slider(
-               value: Binding(
-                   get: { viewModel.compressionLevel },
-                   set: { viewModel.setCompressionLevel($0) }
-               ),
-               in: 0...1
-           )
+            Slider(
+                value: Binding(
+                    get: { viewModel.compressionLevel },
+                    set: { viewModel.setCompressionLevel($0) }
+                ),
+                in: 0...1,
+                onEditingChanged: { editing in
+                    isSliderEditing = editing
+                }
+            )
            
             Text(L10n.text("conversion.smallerFile"))
                 .font(.system(size: 14))
@@ -214,7 +241,6 @@ struct ConversionView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 6))
             }
 
-            
         }
         
     }
