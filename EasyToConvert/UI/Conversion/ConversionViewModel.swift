@@ -20,6 +20,8 @@ final class ConversionViewModel {
     private let converterFactory: ImageConverterMaking
     private let batchConverter: BatchConverter
     private var previewGeneration = 0
+    private var hasManualFormatChoice = false
+    private var manualFormatInputKey: String?
     
     init(
         catalog: FormatCatalog,
@@ -50,6 +52,8 @@ final class ConversionViewModel {
     
     func selectFormat(id: String) {
         selectedFormatID = id
+        hasManualFormatChoice = true
+        manualFormatInputKey = FormatRecommendation.inputKey(for: items.map(\.sourceURL))
         isPreviewUpdating = true
     }
     
@@ -74,6 +78,38 @@ final class ConversionViewModel {
                 continue
             }
             items.append(ConversionItem(sourceURL:url))
+        }
+        applyRecommendedFormatIfNeeded()
+    }
+    
+    func clearFiles() {
+        items.removeAll()
+        previewURL = nil
+        isPreviewUpdating = false
+        previewGeneration += 1
+    }
+    
+    private func applyRecommendedFormatIfNeeded() {
+        guard !items.isEmpty else { return }
+        let key = FormatRecommendation.inputKey(for: items.map(\.sourceURL))
+        if hasManualFormatChoice {
+            if manualFormatInputKey == "" || manualFormatInputKey == key {
+                manualFormatInputKey = key
+                return
+            }
+            hasManualFormatChoice = false
+            manualFormatInputKey = nil
+        }
+        let available = catalog.categories.flatMap(\.formats).map(\.id)
+        guard let recommended = FormatRecommendation.recommendedIDs(
+            for: items.map(\.sourceURL),
+            available: available
+        ).first else {
+            return
+        }
+        if selectedFormatID != recommended {
+            selectedFormatID = recommended
+            isPreviewUpdating = true
         }
     }
     

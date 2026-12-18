@@ -24,6 +24,10 @@ enum FormatRecommendation {
         let result = preferred.filter { available.contains($0) && !inputs.contains($0) }
         return Array(result.prefix(8))
     }
+    
+    static func inputKey(for sources: [URL]) -> String {
+        Set(sources.map { normalized($0.pathExtension) }).sorted().joined(separator: ",")
+    }
 
     private static let specificOutputs: [String: [String]] = [
         "jpg": ["webp", "png", "avif", "pdf", "tiff", "gif", "ico"],

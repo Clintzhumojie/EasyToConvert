@@ -122,6 +122,23 @@ private struct ImageComparisonConversionView: View {
                       let afterBytes = fileSize(at: viewModel.previewURL) {
                 labelText("\(L10n.text("conversion.after")) · \(sizeText(afterBytes)) · \(changeText(before: beforeBytes, after: afterBytes))")
             }
+            Button {
+                viewModel.clearFiles()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 22, height: 22)
+                    .background(Color.black.opacity(0.72))
+                    .clipShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.text("conversion.close"))
+            .highPriorityGesture(
+                TapGesture().onEnded {
+                    viewModel.clearFiles()
+                }
+            )
         }
         .padding(10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
