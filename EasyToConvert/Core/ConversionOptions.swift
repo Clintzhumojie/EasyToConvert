@@ -11,4 +11,5 @@ struct ConversionOptions {
     // 0 到 1 1表示质量最高
     var qulity: Double
     var compression: CompressionSetting
+    var crop: CropRect? = nil
 }

@@ -15,8 +15,11 @@ struct ConversionView: View {
     var body: some View {
         VStack(spacing: 16) {
             dropArea
-            if !viewModel.items.isEmpty {
+            if !viewModel.items.isEmpty  && !viewModel.isCropping {
                 sliderMenuBar
+            }
+            if viewModel.isShowingListPreview, viewModel.items.count > 1 {
+                previewNavigationBar
             }
             bottomBar
         }
@@ -37,6 +40,7 @@ struct ConversionView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             .onTapGesture {
+                guard !viewModel.isCropping else { return }
                 viewModel.addFiles(ImageFilePicker.pickImages())
             }
             .dropDestination(for: URL.self) { urls, _ in
@@ -183,8 +187,13 @@ struct ConversionView: View {
     }
     
     private var showsPreviewLoading: Bool {
-        viewModel.items.count == 1
-            && viewModel.selectedOutputFormat != nil
+        if viewModel.isCropping {
+            return viewModel.isPreviewUpdating && !viewModel.isCropDragging
+        }
+        let showingComparison =
+            (viewModel.items.count == 1 && viewModel.selectedOutputFormat != nil)
+            || viewModel.isShowingListPreview
+        return showingComparison
             && viewModel.isPreviewUpdating
             && !isSliderEditing
     }
@@ -243,6 +252,54 @@ struct ConversionView: View {
 
         }
         
+    }
+    
+    private var previewNavigationBar: some View {
+        HStack(spacing: 8) {
+            Button {
+                viewModel.hideComparePreview()
+            } label: {
+                Image(systemName: "line.3.horizontal")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Color(white: 0.25))
+                    .frame(width: 32, height: 28)
+                    .background(Color(white: 0.94))
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.text("conversion.backToList"))
+            
+            Button {
+                viewModel.showPreviousPreview()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color(white: 0.25))
+                    .frame(width: 32, height: 28)
+                    .background(Color(white: 0.94))
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+            }
+            .buttonStyle(.plain)
+            .disabled(!viewModel.canShowPreviousPreview)
+            .accessibilityLabel(L10n.text("conversion.previousImage"))
+            
+            Button {
+                viewModel.showNextPreview()
+                
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color(white: 0.25))
+                    .frame(width: 32, height: 28)
+                    .background(Color(white: 0.94))
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+            }
+            .buttonStyle(.plain)
+            .disabled(!viewModel.canShowNexPreView)
+            .accessibilityLabel(L10n.text("conversion.nextImage"))
+            Spacer()
+
+        }
     }
     
 }

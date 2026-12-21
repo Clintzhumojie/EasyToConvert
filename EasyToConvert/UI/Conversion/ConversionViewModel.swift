@@ -7,6 +7,7 @@
 
 import Foundation
 import Observation
+import CoreGraphics
 
 @Observable
 final class ConversionViewModel {
@@ -22,6 +23,13 @@ final class ConversionViewModel {
     private var previewGeneration = 0
     private var hasManualFormatChoice = false
     private var manualFormatInputKey: String?
+    private(set) var isShowingListPreview = false
+    private(set) var listPreviewIndex = 0
+    private(set) var isCropping = false
+    private(set) var isCropDragging = false
+    private(set) var cropRect: CropRect?
+    private(set) var cropPixelSize = CGSize.zero
+
     
     init(
         catalog: FormatCatalog,
@@ -31,6 +39,21 @@ final class ConversionViewModel {
         self.catalog = catalog
         self.converterFactory = converterFactory
         self.batchConverter = batchConverter
+    }
+    
+    var previewItem: ConversionItem? {
+        if isShowingListPreview, items.indices.contains(listPreviewIndex) {
+            return items[listPreviewIndex]
+        }
+        return items.first
+    }
+    
+    var canShowPreviousPreview: Bool {
+        isShowingListPreview && listPreviewIndex > 0
+    }
+    
+    var canShowNexPreView: Bool {
+        isShowingListPreview && listPreviewIndex < items.count-1
     }
     
     var canStartConversion: Bool {
@@ -84,6 +107,12 @@ final class ConversionViewModel {
     
     func clearFiles() {
         items.removeAll()
+        isShowingListPreview = false
+        listPreviewIndex = 0
+        isCropping = false
+        isCropDragging = false
+        cropRect = nil
+        cropPixelSize = .zero
         previewURL = nil
         isPreviewUpdating = false
         previewGeneration += 1
@@ -132,8 +161,8 @@ final class ConversionViewModel {
         previewGeneration += 1
         let generation = previewGeneration
 
-        guard items.count == 1,
-              let source = items.first?.sourceURL,
+        guard items.count == 1 || isShowingListPreview,
+              let source = previewItem?.sourceURL,
               let format = selectedOutputFormat else {
             previewURL = nil
             isPreviewUpdating = false
@@ -146,13 +175,17 @@ final class ConversionViewModel {
         let destination = folder.appendingPathComponent("preview-\(generation).\(format.fileExtension)")
 
         let converter = converterFactory.makeConverter(for: format)
-        let options = ConversionOptions(
+        
+        var options = ConversionOptions(
             qulity: 0.9,
             compression: CompressionSetting(
                 strength: compressionLevel,
                 isCustomized: isCompressionCustomized
             )
         )
+        if isCropping {
+            options.crop = cropRect
+        }
 
         do {
             let output = try await converter.convert(source, to: destination, options: options)
@@ -164,5 +197,80 @@ final class ConversionViewModel {
             previewURL = nil
             isPreviewUpdating = false
         }
+    }
+    
+    func removeFiles(id: UUID) {
+        items.removeAll {$0.id == id}
+        previewURL = nil
+        previewGeneration += 1
+        isPreviewUpdating = items.count == 1
+    }
+    
+    func showComparePreview() {
+        guard items.count > 1, selectedOutputFormat != nil else {
+            return
+        }
+        listPreviewIndex = 0
+        isShowingListPreview = true
+        previewURL = nil
+        isPreviewUpdating = true
+    }
+    
+    func hideComparePreview() {
+        isShowingListPreview = false
+        previewURL = nil
+        isPreviewUpdating = false
+        previewGeneration += 1
+    }
+    
+    func showPreviousPreview() {
+        guard canShowPreviousPreview else {
+            return
+        }
+        listPreviewIndex -= 1
+        previewURL = nil
+        isPreviewUpdating = true
+    }
+    
+    func showNextPreview() {
+        guard canShowNexPreView else {
+            return
+        }
+        
+        listPreviewIndex += 1
+        previewURL = nil
+        isPreviewUpdating = true
+    }
+    
+    func beginCrop() {
+        guard previewItem != nil, selectedOutputFormat != nil else {
+            return
+        }
+        isCropping = true
+        isCropDragging = false
+        if cropRect == nil, cropPixelSize.width > 0, cropPixelSize.height > 0 {
+            cropRect = CropRect(x: 0, y: 0, width: cropPixelSize.width, height: cropPixelSize.height)
+        }
+        previewURL = nil
+        isPreviewUpdating = true
+    }
+    
+    func setCropPixelSize(_ size: CGSize) {
+        cropPixelSize = size
+        if cropRect == nil, size.width > 0, size.height > 0 {
+            cropRect = CropRect(x: 0, y: 0, width: size.width, height: size.height)
+        }
+    }
+    
+    func updateCropRect(_ rect: CropRect) {
+        cropRect = rect
+        isCropDragging = true
+        isPreviewUpdating = true
+    }
+    
+    func finishCropDrag() {
+        isCropDragging = false
+        previewURL = nil
+        isPreviewUpdating = true
     }
 }

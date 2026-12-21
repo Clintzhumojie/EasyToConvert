@@ -11,6 +11,7 @@ struct ConversionContentSelector {
     private let providers: [any ConversionContentProviding]
     
     init(providers: [any ConversionContentProviding] = [
+        ImageCropConversionContent(),
         ImageComparisonConversionContent(),
         FileListConversionContent(),
         EmptyConversionContent()

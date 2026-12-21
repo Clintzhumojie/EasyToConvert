@@ -10,7 +10,14 @@ import AppKit
 
 struct ImageComparisonConversionContent: ConversionContentProviding {
     func canPresent(_ viewModel: ConversionViewModel) -> Bool {
-        viewModel.items.count == 1 && viewModel.selectedOutputFormat != nil
+        guard viewModel.selectedOutputFormat != nil else {
+            return false
+        }
+        if viewModel.items.count == 1 {
+            return true
+        }
+        
+        return viewModel.isShowingListPreview && viewModel.items.count > 1
     }
     
     func makeView(_ viewModel: ConversionViewModel) -> AnyView {
@@ -23,7 +30,7 @@ private struct ImageComparisonConversionView: View {
     @State private var split = 0.5
 
     private var previewKey: String {
-        let source = viewModel.items.first?.sourceURL.path ?? ""
+        let source = viewModel.previewItem?.sourceURL.path ?? ""
         let format = viewModel.selectedOutputFormat?.fileExtension ?? ""
         return "\(source)|\(format)|\(viewModel.compressionLevel)|\(viewModel.isCompressionCustomized)|\(viewModel.items.count)"
     }
@@ -31,7 +38,7 @@ private struct ImageComparisonConversionView: View {
     var body: some View {
         GeometryReader { geo in
             let container = geo.size
-            let before = image(at: viewModel.items.first?.sourceURL)
+            let before = image(at: viewModel.previewItem?.sourceURL)
             let rect = displayedRect(imageSize: before?.size ?? container, in: container)
 
             ZStack {
@@ -71,6 +78,7 @@ private struct ImageComparisonConversionView: View {
                 .frame(width: rect.width, height: rect.height)
                 .position(x: rect.midX, y: rect.midY)
                 comparisonLabels
+                cropButton
             }
             .frame(width: container.width, height: container.height)
             .contentShape(Rectangle())
@@ -87,6 +95,29 @@ private struct ImageComparisonConversionView: View {
             guard !Task.isCancelled else { return }
             await viewModel.updatePreview()
         }
+    }
+    
+    private var cropButton: some View {
+        Button {
+            viewModel.beginCrop()
+        } label: {
+            Image(systemName: "crop")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color(white: 0.25))
+                .frame(width: 32, height: 28)
+                .background(Color(white: 0.94))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.text("conversion.crop"))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        .padding(12)
+        .highPriorityGesture(
+            TapGesture().onEnded {
+                viewModel.beginCrop()
+            }
+        )
+
     }
 
     private func displayedRect(imageSize: CGSize, in container: CGSize) -> CGRect {
@@ -112,13 +143,13 @@ private struct ImageComparisonConversionView: View {
     
     private var comparisonLabels: some View {
         HStack(alignment: .top) {
-            if let beforeBytes = fileSize(at: viewModel.items.first?.sourceURL) {
+            if let beforeBytes = fileSize(at: viewModel.previewItem?.sourceURL) {
                 labelText("\(L10n.text("conversion.before")) · \(sizeText(beforeBytes))")
             }
             Spacer()
             if viewModel.isPreviewUpdating {
                 labelText(L10n.text("conversion.previewUpdating"))
-            } else if let beforeBytes = fileSize(at: viewModel.items.first?.sourceURL),
+            } else if let beforeBytes = fileSize(at: viewModel.previewItem?.sourceURL),
                       let afterBytes = fileSize(at: viewModel.previewURL) {
                 labelText("\(L10n.text("conversion.after")) · \(sizeText(afterBytes)) · \(changeText(before: beforeBytes, after: afterBytes))")
             }

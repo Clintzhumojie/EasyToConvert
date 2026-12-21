@@ -40,6 +40,15 @@ struct MagicConverter: FileConverter {
             for: options.compression,
             outputExtension: destination.pathExtension
         )
+        
+        if let crop = options.crop, crop.width > 0, crop.height > 0 {
+            let width = Int(crop.width.rounded())
+            let height = Int(crop.height.rounded())
+            let x = Int(crop.x.rounded())
+            let y = Int(crop.y.rounded())
+            arguments += ["+repage", "-crop", "\(width)x\(height)+\(x)+\(y)", "+repage"]
+        }
+        
         if destination.pathExtension.lowercased() == "ico" {
             arguments += [
                 "-resize", "48x48",
