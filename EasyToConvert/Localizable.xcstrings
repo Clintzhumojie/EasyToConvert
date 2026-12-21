@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
     "brew install imagemagick" : {
 
     },
@@ -128,6 +131,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "裁剪"
+          }
+        }
+      }
+    },
+    "conversion.cropFree" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自由"
           }
         }
       }

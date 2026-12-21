@@ -15,7 +15,9 @@ struct ConversionView: View {
     var body: some View {
         VStack(spacing: 16) {
             dropArea
-            if !viewModel.items.isEmpty  && !viewModel.isCropping {
+            if viewModel.isCropping {
+                CropControlsBar(viewModel: viewModel)
+            } else if !viewModel.items.isEmpty {
                 sliderMenuBar
             }
             if viewModel.isShowingListPreview, viewModel.items.count > 1 {

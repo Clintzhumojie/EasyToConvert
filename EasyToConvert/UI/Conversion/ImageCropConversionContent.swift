@@ -87,13 +87,18 @@ private struct ImageCropConversionView: View {
     
     private var bottomInfo: some View {
         HStack {
-            Text(L10n.text("conversion.doneCropping"))
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(Color(white: 0.15))
-                .padding(.horizontal, 12)
-                .frame(height: 28)
-                .background(Color(red:0.96, green: 0.84, blue: 0.36))
-                .clipShape(RoundedRectangle(cornerRadius: 6))
+            Button {
+                viewModel.finishCrop()
+            } label: {
+                Text(L10n.text("conversion.doneCropping"))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Color(white: 0.15))
+                    .padding(.horizontal, 12)
+                    .frame(height: 28)
+                    .background(Color(red:0.96, green: 0.84, blue: 0.36))
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+            }
+            .buttonStyle(.plain)
             Spacer()
             if let name = viewModel.previewItem?.sourceURL.lastPathComponent {
                 Text(name)
@@ -225,6 +230,10 @@ private struct ImageCropConversionView: View {
     }
     
     private func resized(_ start: CropRect, index: Int, dx: Double, dy: Double, pixel: CGSize) -> CropRect {
+        
+        if let ratio = viewModel.cropAspect.ratio {
+            return aspectResized(start, index: index, dx: dx, dy: dy, pixel: pixel, ratio: ratio)
+        }
         var left = start.x
         var top = start.y
         var right = start.x + start.width
@@ -238,6 +247,80 @@ private struct ImageCropConversionView: View {
         if moveTop { top = min(max(start.y + dy, 0), bottom - 1) }
         if moveBottom { bottom = max(min(start.y + start.height + dy, pixel.height), top + 1) }
         return CropRect(x: left, y: top, width: right - left, height: bottom - top)
+    }
+    
+    
+    private func aspectResized(_ start: CropRect, index: Int, dx: Double, dy: Double, pixel: CGSize, ratio: Double) -> CropRect {
+        var left = start.x
+        var top = start.y
+        var right = start.x + start.width
+        var bottom = start.y + start.height
+        let moveLeft = [0, 3, 5].contains(index)
+        let moveRight = [2, 4, 7].contains(index)
+        let moveTop = [0, 1, 2].contains(index)
+        let moveBottom = [5, 6, 7].contains(index)
+
+        if index == 3 || index == 4 {
+            if moveLeft { left = start.x + dx }
+            if moveRight { right = start.x + start.width + dx }
+            let width = max(right - left, 1)
+            let height = width / ratio
+            let centerY = start.y + start.height / 2
+            top = centerY - height / 2
+            bottom = centerY + height / 2
+        } else if index == 1 || index == 6 {
+            if moveTop { top = start.y + dy }
+            if moveBottom { bottom = start.y + start.height + dy }
+            let height = max(bottom - top, 1)
+            let width = height * ratio
+            let centerX = start.x + start.width / 2
+            left = centerX - width / 2
+            right = centerX + width / 2
+        } else if abs(dx) >= abs(dy) {
+            if moveLeft { left = start.x + dx }
+            if moveRight { right = start.x + start.width + dx }
+            let width = max(right - left, 1)
+            let height = width / ratio
+            if moveTop {
+                top = bottom - height
+            } else {
+                bottom = top + height
+            }
+        } else {
+            if moveTop { top = start.y + dy }
+            if moveBottom { bottom = start.y + start.height + dy }
+            let height = max(bottom - top, 1)
+            let width = height * ratio
+            if moveLeft {
+                left = right - width
+            } else {
+                right = left + width
+            }
+        }
+
+        return clampedAspect(
+            CropRect(x: left, y: top, width: right - left, height: bottom - top),
+            pixel: pixel,
+            ratio: ratio
+        )
+    }
+
+    private func clampedAspect(_ rect: CropRect, pixel: CGSize, ratio: Double) -> CropRect {
+        var width = max(rect.width, 1)
+        var height = max(rect.height, 1)
+        if width > Double(pixel.width) {
+            width = Double(pixel.width)
+            height = width / ratio
+        }
+        if height > Double(pixel.height) {
+            height = Double(pixel.height)
+            width = height * ratio
+        }
+        var x = rect.x
+        var y = rect.y
+        x = min(max(x, 0), max(Double(pixel.width) - width, 0))
+        y = min(max(y, 0), max(Double(pixel.height) - height, 0))
+        return CropRect(x: x, y: y, width: width, height: height)
     }
     
     private func viewRect(_ crop: CropRect, pixel: CGSize, imageRect: CGRect) -> CGRect {
