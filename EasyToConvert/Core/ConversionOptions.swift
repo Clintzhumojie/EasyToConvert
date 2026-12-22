@@ -12,4 +12,5 @@ struct ConversionOptions {
     var qulity: Double
     var compression: CompressionSetting
     var crop: CropRect? = nil
+    var icoSize: IcoSize = .standard
 }

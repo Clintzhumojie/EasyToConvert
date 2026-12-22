@@ -54,7 +54,7 @@ private struct ImageCropConversionView: View {
     private var previewTaskID: String {
         let rect = viewModel.cropRect
         let format = viewModel.selectedOutputFormat?.fileExtension ?? ""
-        return "\(viewModel.previewItem?.sourceURL.path ?? "")|\(format)|\(rect?.x ?? 0)|\(rect?.y ?? 0)|\(rect?.width ?? 0)|\(rect?.height ?? 0)|\(viewModel.isCropDragging)|\(viewModel.compressionLevel)"
+        return "\(viewModel.previewItem?.sourceURL.path ?? "")|\(format)|\(rect?.x ?? 0)|\(rect?.y ?? 0)|\(rect?.width ?? 0)|\(rect?.height ?? 0)|\(viewModel.isCropDragging)|\(viewModel.compressionLevel)|\(viewModel.selectedIcoSize.rawValue)"
     }
     
     private var labels: some View {
@@ -148,10 +148,20 @@ private struct ImageCropConversionView: View {
         .frame(width: size.width, height: size.height)
         .clipped()
     }
+    
     private func resultPane(source: NSImage?, pixel: CGSize, size: CGSize) -> some View {
         let crop = viewModel.cropRect
         return ZStack {
-            if viewModel.isCropDragging || viewModel.previewURL == nil {
+            if viewModel.selectedOutputFormat?.fileExtension == "pcx" {
+                VStack(spacing: 16) {
+                    Image(systemName: "doc.questionmark")
+                        .font(.system(size: 72))
+                        .foregroundStyle(Color(white: 0.75))
+                    Text("PCX")
+                        .font(.system(size: 28, weight: .medium))
+                        .foregroundStyle(Color(white: 0.7))
+                }
+            } else if viewModel.isCropDragging || viewModel.previewURL == nil {
                 if let source, let crop, crop.width > 0, crop.height > 0, pixel.width > 0 {
                     croppedSource(source, crop: crop, pixel: pixel, in: size)
                 }

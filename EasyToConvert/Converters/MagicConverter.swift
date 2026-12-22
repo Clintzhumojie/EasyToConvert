@@ -50,12 +50,19 @@ struct MagicConverter: FileConverter {
         }
         
         if destination.pathExtension.lowercased() == "ico" {
+            let side = options.icoSize.pixelSize
             arguments += [
-                "-resize", "48x48",
+                "-resize", "\(side)x\(side)",
                 "-background", "none",
                 "-gravity", "center",
-                "-extent", "48x48"
+                "-extent", "\(side)x\(side)"
             ]
+            if options.icoSize == .multi {
+                arguments += ["-define", "icon:auto-resize=256,128,64,48,32,24,16"]
+            }
+        }
+        if destination.pathExtension.lowercased() == "bmp" {
+            arguments += ["-define", "bmp:format=bmp3"]
         }
         arguments.append(destination.path)
         let process = Process()

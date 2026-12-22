@@ -31,6 +31,7 @@ final class ConversionViewModel {
     private(set) var cropPixelSize = CGSize.zero
     private(set) var cropAspect: CropAspect = .free
     private(set) var isCropApplied = false
+    private(set) var selectedIcoSize: IcoSize = .standard
     
     
     init(
@@ -79,6 +80,13 @@ final class ConversionViewModel {
         selectedFormatID = id
         hasManualFormatChoice = true
         manualFormatInputKey = FormatRecommendation.inputKey(for: items.map(\.sourceURL))
+        isPreviewUpdating = true
+    }
+    
+    func selectIcoSize(_ size: IcoSize) {
+        guard selectedIcoSize != size else { return }
+        selectedIcoSize = size
+        previewURL = nil
         isPreviewUpdating = true
     }
     
@@ -350,16 +358,22 @@ final class ConversionViewModel {
     }
     
     private func conversionOptions() -> ConversionOptions {
+        let usesCompression = selectedOutputFormat?.fileExtension != "bmp"
+            && selectedOutputFormat?.fileExtension != "pcx"
+        
         var options = ConversionOptions(
             qulity: 0.9,
-            compression: CompressionSetting(
-                strength: compressionLevel,
-                isCustomized: isCompressionCustomized
-            )
+            compression: usesCompression
+                ? CompressionSetting(
+                    strength: compressionLevel,
+                    isCustomized: isCompressionCustomized
+                )
+                : .unchanged
         )
         if isCropping || isCropApplied {
             options.crop = cropRect
         }
+        options.icoSize = selectedIcoSize
         return options
     }
     

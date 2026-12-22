@@ -14,10 +14,18 @@ struct ConversionView: View {
     
     var body: some View {
         VStack(spacing: 16) {
-            dropArea
+            contentArea
             if viewModel.isCropping {
                 CropControlsBar(viewModel: viewModel)
-            } else if !viewModel.items.isEmpty {
+                if viewModel.selectedOutputFormat?.fileExtension == "ico" {
+                    IcoSizeBar(viewModel: viewModel)
+                }
+            } else if !viewModel.items.isEmpty,
+                      viewModel.selectedOutputFormat?.fileExtension == "ico" {
+                IcoSizeBar(viewModel: viewModel)
+            } else if !viewModel.items.isEmpty,
+                        viewModel.selectedOutputFormat?.fileExtension != "bmp",
+                      viewModel.selectedOutputFormat?.fileExtension != "pcx" {
                 sliderMenuBar
             }
             if viewModel.isShowingListPreview, viewModel.items.count > 1 {
@@ -36,7 +44,7 @@ struct ConversionView: View {
         }
     }
     
-    private var dropArea: some View {
+    private var contentArea: some View {
         ConversionContentSelector()
             .content(for: viewModel)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -141,30 +149,40 @@ struct ConversionView: View {
     
     private var formatMenuPanel: some View {
         let recommendedIDs = Set(recommendedFormats.map(\.id))
-        return ScrollView {
-            VStack(spacing: 0) {
-                if !recommendedFormats.isEmpty {
-                    Text(L10n.text("conversion.recommended"))
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(Color(white: 0.15))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(Color(red: 0.93, green: 0.80, blue: 0.30))
-                    ForEach(recommendedFormats) { format in
-                        formatMenuRow(format)
-                    }
-                }
-                ForEach(viewModel.catalog.categories) { category in
-                    let rest = category.formats.filter { !recommendedIDs.contains($0.id) }
-                    if !rest.isEmpty {
-                        Text(L10n.text(String.LocalizationValue(category.titleKey)))
+        return ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    if !recommendedFormats.isEmpty {
+                        Text(L10n.text("conversion.recommended"))
                             .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(Color(white: 0.15))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
-                        ForEach(rest) { format in
+                            .background(Color(red: 0.93, green: 0.80, blue: 0.30))
+                        ForEach(recommendedFormats) { format in
                             formatMenuRow(format)
+                                .id(format.id)
                         }
                     }
+                    ForEach(viewModel.catalog.categories) { category in
+                        let rest = category.formats.filter { !recommendedIDs.contains($0.id) }
+                        if !rest.isEmpty {
+                            Text(L10n.text(String.LocalizationValue(category.titleKey)))
+                                .font(.system(size: 14, weight: .medium))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                            ForEach(rest) { format in
+                                formatMenuRow(format)
+                                    .id(format.id)
+                            }
+                        }
+                    }
+                }
+            }
+            .onAppear {
+                guard let id = viewModel.selectedFormatID else { return }
+                DispatchQueue.main.async {
+                    proxy.scrollTo(id, anchor: .center)
                 }
             }
         }
@@ -184,6 +202,11 @@ struct ConversionView: View {
                 .foregroundStyle(Color(white: 0.12))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
+                .background(
+                    format.id == viewModel.selectedFormatID
+                        ? Color(red: 0.98, green: 0.90, blue: 0.62)
+                        : Color.clear
+                )
         }
         .buttonStyle(.plain)
     }

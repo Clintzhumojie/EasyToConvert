@@ -32,7 +32,7 @@ private struct ImageComparisonConversionView: View {
     private var previewKey: String {
         let source = viewModel.previewItem?.sourceURL.path ?? ""
         let format = viewModel.selectedOutputFormat?.fileExtension ?? ""
-        return "\(source)|\(format)|\(viewModel.compressionLevel)|\(viewModel.isCompressionCustomized)|\(viewModel.items.count)"
+        return "\(source)|\(format)|\(viewModel.compressionLevel)|\(viewModel.isCompressionCustomized)|\(viewModel.items.count)|\(viewModel.selectedIcoSize.rawValue)"
     }
 
     var body: some View {
@@ -42,41 +42,64 @@ private struct ImageComparisonConversionView: View {
             let rect = displayedRect(imageSize: before?.size ?? container, in: container)
 
             ZStack {
-                ZStack {
-                    if let before {
-                        Image(nsImage: before)
-                            .resizable()
-                            .scaledToFit()
-                    }
-
-                    if let after = image(at: viewModel.previewURL) {
-                        Image(nsImage: after)
-                            .resizable()
-                            .scaledToFit()
-                            .mask(alignment: .trailing) {
-                                Rectangle()
-                                    .frame(width: rect.width * (1 - split))
+                if viewModel.selectedOutputFormat?.fileExtension == "pcx" {
+                    HStack(spacing: 0) {
+                        ZStack {
+                            if let before {
+                                Image(nsImage: before)
+                                    .resizable()
+                                    .scaledToFit()
                             }
-                    }
-
-                    Rectangle()
-                        .fill(Color.white)
-                        .frame(width: 2, height: rect.height)
-                        .position(x: rect.width * split, y: rect.height / 2)
-
-                    Circle()
-                        .fill(Color.white)
-                        .frame(width: 28, height: 28)
-                        .overlay {
-                            Image(systemName: "arrow.left.and.right")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(Color(white: 0.2))
                         }
-                        .shadow(radius: 2)
-                        .position(x: rect.width * split, y: rect.height / 2)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                        VStack(spacing: 16) {
+                            Image(systemName: "doc.questionmark")
+                                .font(.system(size: 72))
+                                .foregroundStyle(Color(white: 0.75))
+                            Text("PCX")
+                                .font(.system(size: 28, weight: .medium))
+                                .foregroundStyle(Color(white: 0.7))
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                } else {
+                    ZStack {
+                        if let before {
+                            Image(nsImage: before)
+                                .resizable()
+                                .scaledToFit()
+                        }
+
+                        if let after = image(at: viewModel.previewURL) {
+                            previewImage(after)
+                                .frame(width: rect.width, height: rect.height)
+                                .mask(alignment: .trailing) {
+                                    Rectangle()
+                                        .frame(width: rect.width * (1 - split))
+                                }
+                        }
+
+                        Rectangle()
+                            .fill(Color.white)
+                            .frame(width: 2, height: rect.height)
+                            .position(x: rect.width * split, y: rect.height / 2)
+
+                        Circle()
+                            .fill(Color.white)
+                            .frame(width: 28, height: 28)
+                            .overlay {
+                                Image(systemName: "arrow.left.and.right")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(Color(white: 0.2))
+                            }
+                            .shadow(radius: 2)
+                            .position(x: rect.width * split, y: rect.height / 2)
+                    }
+                    .frame(width: rect.width, height: rect.height)
+                    .position(x: rect.midX, y: rect.midY)
                 }
-                .frame(width: rect.width, height: rect.height)
-                .position(x: rect.midX, y: rect.midY)
+
                 comparisonLabels
                 cropButton
             }
@@ -117,7 +140,6 @@ private struct ImageComparisonConversionView: View {
                 viewModel.beginCrop()
             }
         )
-
     }
 
     private func displayedRect(imageSize: CGSize, in container: CGSize) -> CGRect {
@@ -213,6 +235,72 @@ private struct ImageComparisonConversionView: View {
             return "<0.1% \(direction)"
         }
         return String(format: "%.1f%% %@", locale: Locale(identifier: "en_US_POSIX"), percent, direction)
+    }
+    
+    @ViewBuilder
+    private func previewImage(_ image: NSImage) -> some View {
+        if viewModel.previewURL?.pathExtension.lowercased() == "ico",
+           let cropped = croppedTransparentEdges(image) {
+            Image(nsImage: cropped)
+                .resizable()
+        } else {
+            Image(nsImage: image)
+                .resizable()
+                .scaledToFit()
+        }
+    }
+
+    private func croppedTransparentEdges(_ image: NSImage) -> NSImage? {
+        guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+            return nil
+        }
+        let width = cgImage.width
+        let height = cgImage.height
+        guard width > 0, height > 0 else { return nil }
+
+        let bytesPerRow = width * 4
+        var pixels = [UInt8](repeating: 0, count: height * bytesPerRow)
+        guard let context = CGContext(
+            data: &pixels,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: bytesPerRow,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            return nil
+        }
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+
+        var minX = width
+        var minY = height
+        var maxX = -1
+        var maxY = -1
+        for y in 0..<height {
+            for x in 0..<width {
+                let alpha = pixels[y * bytesPerRow + x * 4 + 3]
+                if alpha > 0 {
+                    minX = min(minX, x)
+                    maxX = max(maxX, x)
+                    minY = min(minY, y)
+                    maxY = max(maxY, y)
+                }
+            }
+        }
+        guard maxX >= minX, maxY >= minY else { return image }
+
+        let crop = CGRect(
+            x: minX,
+            y: height - 1 - maxY,
+            width: maxX - minX + 1,
+            height: maxY - minY + 1
+        )
+        guard let cropped = cgImage.cropping(to: crop) else { return image }
+        return NSImage(
+            cgImage: cropped,
+            size: NSSize(width: cropped.width, height: cropped.height)
+        )
     }
     
     private func image(at url: URL?) -> NSImage? {

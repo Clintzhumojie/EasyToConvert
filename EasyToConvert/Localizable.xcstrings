@@ -231,6 +231,22 @@
         }
       }
     },
+    "conversion.icoSize" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ICO size (multi generates all sizes)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ICO 尺寸 (multi 生成所有尺寸)"
+          }
+        }
+      }
+    },
     "conversion.larger" : {
       "localizations" : {
         "en" : {
@@ -442,6 +458,9 @@
     },
     "Key" : {
       "extractionState" : "manual"
+    },
+    "PCX" : {
+
     },
     "tool.setup.checking" : {
       "localizations" : {
