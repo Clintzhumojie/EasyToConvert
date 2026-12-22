@@ -13,17 +13,19 @@ struct EasyToConvertApp: App {
     @State private var showToolSetup = false
     @State private var toolSetupViewModel: ToolSetupViewModel
     @State private var conversionViewModel: ConversionViewModel
+    @State private var languageSettings:LanguageSettings = LanguageSettings()
     
     init() {
         self.composer =  AppComposer()
         _toolSetupViewModel = State(initialValue: self.composer.makeToolSetupViewModel())
         _conversionViewModel = State(initialValue: self.composer.makeConversionViewModel())
-
     }
 
     var body: some Scene {
         WindowGroup {
             ConversionView(viewModel: conversionViewModel)
+                .environment(languageSettings)
+                .id(languageSettings.selection)
                 .sheet(isPresented: $showToolSetup) {
                     ToolSetupView(viewModel: toolSetupViewModel) {
                         showToolSetup = false
@@ -34,6 +36,11 @@ struct EasyToConvertApp: App {
                         showToolSetup = true
                     }
                 }
+        }
+        Window(L10n.text("settings.title"), id: "settings") {
+            SettingsView()
+                .environment(languageSettings)
+                .id(languageSettings.selection)
         }
     }
 }

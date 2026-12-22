@@ -8,8 +8,10 @@
 import SwiftUI
 import AppKit
 
-struct ImageComparisonConversionContent: ConversionContentProviding {
-    func canPresent(_ viewModel: ConversionViewModel) -> Bool {
+struct ImageComparisonConversionContent: ContentProviding {
+    let viewModel: ConversionViewModel
+
+    func canPresent() -> Bool {
         guard viewModel.selectedOutputFormat != nil else {
             return false
         }
@@ -20,7 +22,7 @@ struct ImageComparisonConversionContent: ConversionContentProviding {
         return viewModel.isShowingListPreview && viewModel.items.count > 1
     }
     
-    func makeView(_ viewModel: ConversionViewModel) -> AnyView {
+    func makeView() -> AnyView {
         AnyView(ImageComparisonConversionView(viewModel: viewModel))
     }
 }

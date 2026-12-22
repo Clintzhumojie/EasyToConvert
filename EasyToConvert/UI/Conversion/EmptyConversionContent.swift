@@ -7,12 +7,13 @@
 
 import SwiftUI
 
-struct EmptyConversionContent: ConversionContentProviding {
-    func canPresent(_ viewModel: ConversionViewModel) -> Bool {
+struct EmptyConversionContent: ContentProviding {
+    let viewModel: ConversionViewModel
+    func canPresent() -> Bool {
         viewModel.items.isEmpty
     }
     
-    func makeView(_ viewModel: ConversionViewModel) -> AnyView {
+    func makeView() -> AnyView {
         AnyView(VStack(spacing: 16, content: {
             Image(systemName: "square.and.arrow.up")
                 .font(.system(size: 36))

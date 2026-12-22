@@ -8,12 +8,14 @@
 import SwiftUI
 import AppKit
 
-struct ImageCropConversionContent: ConversionContentProviding {
-    func canPresent(_ viewModel: ConversionViewModel) -> Bool {
+struct ImageCropConversionContent: ContentProviding {
+    
+    let viewModel: ConversionViewModel
+    func canPresent() -> Bool {
         viewModel.isCropping && viewModel.previewItem != nil && viewModel.selectedOutputFormat != nil
     }
     
-    func makeView(_ viewModel: ConversionViewModel) -> AnyView {
+    func makeView() -> AnyView {
         AnyView(ImageCropConversionView(viewModel: viewModel))
     }
     

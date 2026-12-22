@@ -11,6 +11,7 @@ struct ConversionView: View {
     let viewModel: ConversionViewModel
     @State private var isFormatMenuOpen = false
     @State private var isSliderEditing = false
+    @Environment(\.openWindow) private var openWindow
     
     var body: some View {
         VStack(spacing: 16) {
@@ -45,8 +46,12 @@ struct ConversionView: View {
     }
     
     private var contentArea: some View {
-        ConversionContentSelector()
-            .content(for: viewModel)
+        ContentSelector(providers: [
+            ImageCropConversionContent(viewModel: viewModel),
+            ImageComparisonConversionContent(viewModel: viewModel),
+            FileListConversionContent(viewModel: viewModel),
+            EmptyConversionContent(viewModel: viewModel)
+        ]).content()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             .onTapGesture {
@@ -69,6 +74,7 @@ struct ConversionView: View {
             HStack(spacing: 12) {
                 formatMenu
                 Button {
+                    openWindow(id: "settings")
                     
                 } label: {
                     Image(systemName: "gearshape")
@@ -238,7 +244,7 @@ struct ConversionView: View {
     
     private var sliderMenuBar: some View {
         HStack(spacing: 14) {
-            Text(L10n.text("conversion.higherQuality"))
+            Text(L10n.text(viewModel.selectedOutputFormat?.fileExtension == "png" ? "conversion.lossless" : "conversion.higherQuality"))
                 .font(.system(size: 14))
                 .foregroundStyle(Color(white: 0.25))
             

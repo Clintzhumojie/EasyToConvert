@@ -7,12 +7,14 @@
 
 import SwiftUI
 
-struct FileListConversionContent: ConversionContentProviding {
-    func canPresent(_ viewModel: ConversionViewModel) -> Bool {
+struct FileListConversionContent: ContentProviding {
+    let viewModel: ConversionViewModel
+
+    func canPresent() -> Bool {
         !viewModel.items.isEmpty
     }
     
-    func makeView(_ viewModel: ConversionViewModel) -> AnyView {
+    func makeView() -> AnyView {
         AnyView(FileListConversionView(viewModel: viewModel))
     }
 }
