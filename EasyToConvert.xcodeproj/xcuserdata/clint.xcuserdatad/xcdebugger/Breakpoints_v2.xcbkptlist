@@ -14,8 +14,8 @@
             filePath = "EasyToConvert/Core/Tools/ExternalToolLocator.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "26"
-            endingLineNumber = "26"
+            startingLineNumber = "58"
+            endingLineNumber = "58"
             landmarkName = "candidates(for:)"
             landmarkType = "7">
          </BreakpointContent>
@@ -30,8 +30,8 @@
             filePath = "EasyToConvert/Core/Tools/ExternalToolLocator.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "42"
-            endingLineNumber = "42"
+            startingLineNumber = "74"
+            endingLineNumber = "74"
             landmarkName = "isValid(_:tool:)"
             landmarkType = "7">
          </BreakpointContent>

@@ -8,18 +8,29 @@
 import Foundation
 import Observation
 
+struct SettingsSection: Identifiable {
+    let id: String
+    let title: String
+}
+
 @Observable
 final class EmptySettingsViewModel {
+    var isToolsExpanded = false
+
     var hint: String {
         L10n.text("settings.addFilesHint")
     }
-    
-    var sectionTitles: [String] {
+
+    var sections: [SettingsSection] {
         [
-            L10n.text("settings.filesAndSaving"),
-            L10n.text("settings.performance"),
-            L10n.text("settings.application"),
-            L10n.text("settings.Tools")
+            SettingsSection(id: "filesAndSaving", title: L10n.text("settings.filesAndSaving")),
+            SettingsSection(id: "performance", title: L10n.text("settings.performance")),
+            SettingsSection(id: "application", title: L10n.text("settings.application")),
+            SettingsSection(id: "tools", title: L10n.text("settings.Tools"))
         ]
+    }
+
+    func toggleTools() {
+        isToolsExpanded.toggle()
     }
 }

@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @State private var emptySettingsViewModel = EmptySettingsViewModel()
+    let toolsViewModel: SettingsToolsViewModel
     @Environment(LanguageSettings.self) private var languageSettings
     @Environment(\.dismiss) private var dismiss
 
@@ -17,7 +18,7 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ContentSelector(providers: [
-                EmptySettingsContent(viewModel: emptySettingsViewModel)
+                EmptySettingsContent(viewModel: emptySettingsViewModel, toolsViewModel: toolsViewModel)
             ])
             .content()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -32,7 +33,7 @@ struct SettingsView: View {
                Image(systemName: "character")
                    .font(.system(size: 16, weight: .medium))
                    .foregroundStyle(Color(white: 0.2))
-               Picker("", selection: languageBinding) {
+               Picker(String(""), selection: languageBinding) {
                    ForEach(AppLanguage.allCases) { language in
                        Text(language.menuTitle).tag(language)
                    }

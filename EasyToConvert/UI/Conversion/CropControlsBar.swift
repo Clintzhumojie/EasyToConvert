@@ -74,7 +74,7 @@ struct CropControlsBar: View {
             Text(title)
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Color(white: 0.25))
-            TextField("", text: text)
+            TextField(String(""), text: text)
                 .textFieldStyle(.plain)
                 .font(.system(size: 13))
                 .multilineTextAlignment(.center)

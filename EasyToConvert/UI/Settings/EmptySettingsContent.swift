@@ -11,9 +11,11 @@ import AppKit
 struct EmptySettingsContent: ContentProviding {
     
     private let viewModel: EmptySettingsViewModel
+    private let toolsViewModel: SettingsToolsViewModel
     
-    init(viewModel: EmptySettingsViewModel) {
+    init(viewModel: EmptySettingsViewModel, toolsViewModel: SettingsToolsViewModel) {
         self.viewModel = viewModel
+        self.toolsViewModel = toolsViewModel
     }
 
     
@@ -22,7 +24,7 @@ struct EmptySettingsContent: ContentProviding {
     }
     
     func makeView() -> AnyView {
-        AnyView(EmptySettingsContentView(viewModel: viewModel))
+        AnyView(EmptySettingsContentView(viewModel: viewModel, toolsViewModel: toolsViewModel))
     }
     
     
@@ -32,6 +34,8 @@ struct EmptySettingsContent: ContentProviding {
 private struct EmptySettingsContentView: View {
     
     let viewModel:EmptySettingsViewModel
+    let toolsViewModel: SettingsToolsViewModel
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(viewModel.hint)
@@ -40,8 +44,11 @@ private struct EmptySettingsContentView: View {
                 .padding(.horizontal, 28)
                 .padding(.top, 24)
             VStack(spacing: 14) {
-                ForEach(viewModel.sectionTitles, id: \.self) { title in
-                    sectionRow(title)
+                ForEach(viewModel.sections) { section in
+                    sectionRow(section)
+                    if section.id == "tools", viewModel.isToolsExpanded {
+                        SettingsToolsListView(viewModel: toolsViewModel)
+                    }
                 }
             }
             .padding(.horizontal, 22)
@@ -50,22 +57,30 @@ private struct EmptySettingsContentView: View {
         }
     }
     
-    private func sectionRow(_ title: String) -> some View {
-        HStack {
-            Text(title)
-                .font(.system(size: 16))
-                .foregroundStyle(Color(white: 0.15))
-            Spacer()
-            Image(systemName: "chevron.down")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color(white: 0.25))
+    private func sectionRow(_ section: SettingsSection) -> some View {
+        Button {
+            if section.id == "tools" {
+                viewModel.toggleTools()
+            }
+        } label: {
+            HStack {
+                Text(section.title)
+                    .font(.system(size: 16))
+                    .foregroundStyle(Color(white: 0.15))
+                Spacer()
+                Image(systemName: section.id == "tools" && viewModel.isToolsExpanded ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color(white: 0.25))
+            }
+            .padding(.horizontal, 18)
+            .frame(height: 52)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color(white: 0.88), lineWidth: 1)
+            )
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, 18)
-        .frame(height: 52)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color(white: 0.88), lineWidth: 1)
-        )
+        .buttonStyle(.plain)
     }
 }
 

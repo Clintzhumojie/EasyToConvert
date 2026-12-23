@@ -86,7 +86,7 @@ struct ToolSetupView: View {
             Text(L10n.text("tool.setup.manualDetail"))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
-            Text("brew install imagemagick")
+            Text("tool.setup.brewCommand")
                 .font(.system(.body, design: .monospaced))
             Spacer()
             Button(L10n.text("tool.setup.tryAgain")) {

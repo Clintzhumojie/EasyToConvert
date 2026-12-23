@@ -14,6 +14,7 @@ struct EasyToConvertApp: App {
     @State private var toolSetupViewModel: ToolSetupViewModel
     @State private var conversionViewModel: ConversionViewModel
     @State private var languageSettings:LanguageSettings = LanguageSettings()
+    @State private var settingsToolsViewModel = SettingsToolsViewModel()
     
     init() {
         self.composer =  AppComposer()
@@ -38,7 +39,7 @@ struct EasyToConvertApp: App {
                 }
         }
         Window(L10n.text("settings.title"), id: "settings") {
-            SettingsView()
+            SettingsView(toolsViewModel: settingsToolsViewModel)
                 .environment(languageSettings)
                 .id(languageSettings.selection)
         }

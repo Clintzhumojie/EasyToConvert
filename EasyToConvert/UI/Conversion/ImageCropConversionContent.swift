@@ -159,7 +159,7 @@ private struct ImageCropConversionView: View {
                     Image(systemName: "doc.questionmark")
                         .font(.system(size: 72))
                         .foregroundStyle(Color(white: 0.75))
-                    Text("PCX")
+                    Text(verbatim: "PCX")
                         .font(.system(size: 28, weight: .medium))
                         .foregroundStyle(Color(white: 0.7))
                 }

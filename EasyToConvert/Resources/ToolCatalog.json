@@ -1,0 +1,106 @@
+{
+  "requiredAtLaunch": ["magick"],
+  "settingsTools": ["ffmpeg", "magick", "pandoc", "libreoffice", "tex"],
+  "tools": [
+    {
+      "id": "magick",
+      "displayName": "ImageMagick",
+      "verifyArguments": ["--version"],
+      "expectedOutput": "ImageMagick",
+      "candidatePaths": [
+        "/opt/homebrew/bin/magick",
+        "/usr/local/bin/magick",
+        "/opt/local/bin/magick"
+      ],
+      "managedExecutableRelativePath": "magick",
+      "downloads": [
+        {
+          "architecture": "arm64",
+          "asset": "ImageMagick-7.1.2-38-portable-Q16-HDRI-macos-arm64.tar.xz",
+          "sha256": "e7bcde9fc52c46c9e18880a0ce57b00d5970b54ad5190d2725fcab338b7038b5"
+        },
+        {
+          "architecture": "x86_64",
+          "asset": "magick-7.1.2-35-mac_x86_64.tar.gz",
+          "sha256": "7e2b211cffb2f91e927ddb787c39159a57be1f04f5f740bf6df535f9d2ed05ff",
+          "url": "https://raw.githubusercontent.com/Clintzhumojie/easytoconvert-tools/main/magick-7.1.2-35-mac_x86_64.tar.gz"
+        }
+      ]
+    },
+    {
+      "id": "ffmpeg",
+      "displayName": "FFmpeg",
+      "verifyArguments": ["-version"],
+      "expectedOutput": "ffmpeg version",
+      "candidatePaths": [
+        "/opt/homebrew/bin/ffmpeg",
+        "/usr/local/bin/ffmpeg",
+        "/opt/local/bin/ffmpeg"
+      ],
+      "managedExecutableRelativePath": "ffmpeg",
+      "downloads": [
+        {
+          "architecture": "x86_64",
+          "asset": "ffmpeg-9.1-mac_x86_64.tar.gz",
+          "sha256": "b8550e56e79e2fdd96e40a5e92e5f5db806f6451fd933035302429b7a901a63a",
+          "url": "https://raw.githubusercontent.com/Clintzhumojie/easytoconvert-tools/main/ffmpeg-9.1-mac_x86_64.tar.gz"
+        }
+      ]
+    },
+    {
+      "id": "pandoc",
+      "displayName": "Pandoc",
+      "verifyArguments": ["--version"],
+      "expectedOutput": "pandoc",
+      "candidatePaths": [
+        "/opt/homebrew/bin/pandoc",
+        "/usr/local/bin/pandoc"
+      ],
+      "managedExecutableRelativePath": "pandoc",
+      "downloads": [
+        {
+          "architecture": "x86_64",
+          "asset": "pandoc-3.14-mac_x86_64.tar.gz",
+          "sha256": "ba78ea85ef5f0e622f7411852faabece8388cad53c643d6630d45d0579964630",
+          "url": "https://raw.githubusercontent.com/Clintzhumojie/easytoconvert-tools/main/pandoc-3.14-mac_x86_64.tar.gz"
+        }
+      ]
+    },
+    {
+      "id": "libreoffice",
+      "displayName": "LibreOffice",
+      "verifyArguments": ["--headless", "--version"],
+      "expectedOutput": "LibreOffice",
+      "candidatePaths": [
+        "/Applications/LibreOffice.app/Contents/MacOS/soffice"
+      ],
+      "managedExecutableRelativePath": "LibreOffice.app/Contents/MacOS/soffice",
+      "downloads": [
+        {
+          "architecture": "x86_64",
+          "asset": "libreoffice-26.8.3-mac_x86_64.tar.gz",
+          "sha256": "2ffaba9844a2fdfdc6b9127810213b772a5f59a56fc7336c7cbb0f2176350536",
+          "url": "https://github.com/Clintzhumojie/easytoconvert-tools/releases/download/标签名/libreoffice-26.8.3-mac_x86_64.tar.gz"
+        }
+      ]
+    },
+    {
+      "id": "tex",
+      "displayName": "TinyTeX (TeX Live)",
+      "verifyArguments": ["--version"],
+      "expectedOutput": "pdfTeX",
+      "candidatePaths": [
+        "/Library/TeX/texbin/pdflatex"
+      ],
+      "managedExecutableRelativePath": "bin/universal-darwin/pdflatex",
+      "downloads": [
+        {
+          "architecture": "x86_64",
+          "asset": "tex-2026-mac_x86_64.tar.gz",
+          "sha256": "74f9ceea7356250d000ad4f97b1118c826d835193f30002091e7d2753758b496",
+          "url": "https://github.com/Clintzhumojie/easytoconvert-tools/releases/download/标签名/tex-2026-mac_x86_64.tar.gz"
+        }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct ToolDownload: Sendable {
+struct ToolDownload: Decodable, Sendable {
     let architecture: String
     let asset: String
     let sha256: String
@@ -21,7 +21,7 @@ struct ToolDownload: Sendable {
     }
 }
 
-struct ExternalTool: Identifiable, Sendable {
+struct ExternalTool: Decodable, Identifiable, Sendable {
     let id: String
     let displayName: String
     let verifyArguments: [String]
