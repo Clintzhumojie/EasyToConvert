@@ -594,6 +594,86 @@
         }
       }
     },
+    "settings.performance.concurrentCaption" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of files converted at the same time"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同时转换的文件数量"
+          }
+        }
+      }
+    },
+    "settings.performance.maxConcurrent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum Concurrent Conversions"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同时转换数量上限"
+          }
+        }
+      }
+    },
+    "settings.performance.maxMemory" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum In-Memory File Size"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内存中文件大小上限"
+          }
+        }
+      }
+    },
+    "settings.performance.memoryHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files up to this size are loaded into memory for preview, crop, and editing. Larger files are processed directly from disk. If large files cause the app to crash, lower this value; if you have enough memory, you can raise it. Your platform default:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此大小以内的文件会加载到内存，以使用预览、裁剪及剪辑功能。更大的文件会直接从磁盘处理。若大文件导致应用崩溃，请降低此值；内存充足时可提高。您的平台默认值"
+          }
+        }
+      }
+    },
+    "settings.performance.reset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置"
+          }
+        }
+      }
+    },
     "settings.reportProblem" : {
       "localizations" : {
         "en" : {

@@ -16,6 +16,7 @@ struct SettingsSection: Identifiable {
 @Observable
 final class EmptySettingsViewModel {
     var isToolsExpanded = false
+    var isPerformanceExpanded = false
 
     var hint: String {
         L10n.text("settings.addFilesHint")
@@ -32,5 +33,9 @@ final class EmptySettingsViewModel {
 
     func toggleTools() {
         isToolsExpanded.toggle()
+    }
+    
+    func togglePerformance() {
+        isPerformanceExpanded.toggle()
     }
 }

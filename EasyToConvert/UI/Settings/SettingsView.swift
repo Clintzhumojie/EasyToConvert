@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @State private var emptySettingsViewModel = EmptySettingsViewModel()
+    @State private var performanceViewModel = SettingsPerformanceViewModel()
     let toolsViewModel: SettingsToolsViewModel
     @Environment(LanguageSettings.self) private var languageSettings
     @Environment(\.dismiss) private var dismiss
@@ -18,7 +19,9 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ContentSelector(providers: [
-                EmptySettingsContent(viewModel: emptySettingsViewModel, toolsViewModel: toolsViewModel)
+                EmptySettingsContent(viewModel: emptySettingsViewModel,
+                                     toolsViewModel: toolsViewModel,
+                                    performanceViewModel: performanceViewModel)
             ])
             .content()
             .frame(maxWidth: .infinity, maxHeight: .infinity)

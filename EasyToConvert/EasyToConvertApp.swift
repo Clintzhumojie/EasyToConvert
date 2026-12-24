@@ -21,6 +21,7 @@ struct EasyToConvertApp: App {
         _toolSetupViewModel = State(initialValue: self.composer.makeToolSetupViewModel())
         _conversionViewModel = State(initialValue: self.composer.makeConversionViewModel())
     }
+    
 
     var body: some Scene {
         WindowGroup {
@@ -45,3 +46,4 @@ struct EasyToConvertApp: App {
         }
     }
 }
+

@@ -15,7 +15,11 @@
         { "id": "pcx", "title": "PCX" },
         { "id": "tga", "title": "TGA" },
         { "id": "avif", "title": "AVIF" },
-        { "id": "pdf", "title": "PDF" }
+        { "id": "pdf", "title": "PDF" },
+        { "id": "icns", "title": "ICNS" },
+        { "id": "psd", "title": "PSD" },
+        { "id": "svg", "title": "SVG" },
+        { "id": "svgz", "title": "SVGZ" },
       ]
     }
   ]
