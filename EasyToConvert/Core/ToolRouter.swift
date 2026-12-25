@@ -13,14 +13,22 @@ struct ToolRouter: FileConverter {
     }
 
     func convert(_ source: URL, to destination: URL, options: ConversionOptions) async throws -> URL {
-        // 去路由表ConversionRouteTable 看是不是有匹配的转换链
+        try await convert(source, to: destination, options: options, progress: { _ in })
+    }
+
+    func convert(
+        _ source: URL,
+        to destination: URL,
+        options: ConversionOptions,
+        progress: @escaping ConversionProgressHandler
+    ) async throws -> URL {
         guard let steps = routes.steps(
             sourceExtension: source.pathExtension,
             targetExtension: targetFormat.fileExtension
         ) else {
             throw ConversionError.unsupportedFile
         }
-        
+
         let chainSteps = steps.map { step in
             ConversionChainStep(
                 converter: makeTool(step.tool, targetFormat),
@@ -30,7 +38,8 @@ struct ToolRouter: FileConverter {
         return try await ConversionChain(steps: chainSteps).convert(
             source,
             to: destination,
-            options: options
+            options: options,
+            progress: progress
         )
     }
 }

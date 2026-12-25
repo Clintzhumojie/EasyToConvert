@@ -39,11 +39,15 @@ struct EasyToConvertApp: App {
                     }
                 }
         }
+        .defaultSize(width: 680, height: 740)
+        
         Window(L10n.text("settings.title"), id: "settings") {
             SettingsView(toolsViewModel: settingsToolsViewModel)
                 .environment(languageSettings)
                 .id(languageSettings.selection)
         }
+        .defaultSize(width: 680, height: 740)
+        .restorationBehavior(.disabled)
     }
 }
 

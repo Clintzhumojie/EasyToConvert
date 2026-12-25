@@ -21,25 +21,35 @@ struct ConversionChain: FileConverter {
     }
     
     func convert(_ source: URL, to destination: URL, options: ConversionOptions) async throws -> URL {
+        try await convert(source, to: destination, options: options, progress: { _ in })
+    }
+
+    func convert(
+        _ source: URL,
+        to destination: URL,
+        options: ConversionOptions,
+        progress: @escaping ConversionProgressHandler
+    ) async throws -> URL {
         guard !steps.isEmpty else {
             throw ConversionError.unsupportedFile
         }
-        
+
         var tempDirectory: URL?
         if steps.count > 1 {
             let directory = FileManager.default.temporaryDirectory
-                .appendingPathComponent("EasyToConvertChain-\(UUID().uuidString)",isDirectory: true)
+                .appendingPathComponent("EasyToConvertChain-\(UUID().uuidString)", isDirectory: true)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             tempDirectory = directory
         }
-        
+
         defer {
             if let tempDirectory {
                 try? FileManager.default.removeItem(at: tempDirectory)
             }
         }
-        
+
         var current = source
+        let stepCount = Double(steps.count)
         for index in steps.indices {
             let step = steps[index]
             let output: URL
@@ -53,7 +63,16 @@ struct ConversionChain: FileConverter {
                     .appendingPathComponent("step-\(index)")
                     .appendingPathExtension(step.outputExtension)
             }
-            current = try await step.converter.convert(current, to: output, options: options)
+            let stepIndex = Double(index)
+            current = try await step.converter.convert(
+                current,
+                to: output,
+                options: options
+            ) { value in
+                let clamped = min(max(value, 0), 1)
+                progress((stepIndex + clamped) / stepCount)
+            }
+            progress(Double(index + 1) / stepCount)
         }
         return current
     }

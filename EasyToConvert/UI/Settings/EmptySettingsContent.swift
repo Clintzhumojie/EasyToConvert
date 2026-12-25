@@ -40,7 +40,7 @@ private struct EmptySettingsContentView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(viewModel.hint)
                 .font(.system(size: 15))
-                .foregroundStyle(Color(white: 0.45))
+                .foregroundStyle(.secondary)
                 .padding(.horizontal, 28)
                 .padding(.top, 24)
             VStack(spacing: 14) {
@@ -91,11 +91,11 @@ private struct EmptySettingsContentView: View {
             HStack {
                 Text(section.title)
                     .font(.system(size: 16))
-                    .foregroundStyle(Color(white: 0.15))
+                    .foregroundStyle(.primary)
                 Spacer()
                 Image(systemName: isExpanded(section) ? "chevron.up" : "chevron.down")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color(white: 0.25))
+                    .foregroundStyle(.primary)
             }
             .padding(.horizontal, 18)
             .frame(height: 52)

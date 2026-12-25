@@ -8,7 +8,7 @@ struct SettingsPerformanceView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.text("settings.performance.maxConcurrent"))
                     .font(.system(size: 15))
-                    .foregroundStyle(Color(white: 0.15))
+                    .foregroundStyle(.primary)
                 HStack(spacing: 12) {
                     Slider(
                         value: concurrentBinding,
@@ -22,13 +22,13 @@ struct SettingsPerformanceView: View {
                 }
                 Text(viewModel.concurrentCaption)
                     .font(.system(size: 13))
-                    .foregroundStyle(Color(white: 0.55))
+                    .foregroundStyle(.secondary)
             }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.text("settings.performance.maxMemory"))
                     .font(.system(size: 15))
-                    .foregroundStyle(Color(white: 0.15))
+                    .foregroundStyle(.primary)
                 HStack(spacing: 12) {
                     Slider(
                         value: memoryBinding,
@@ -44,12 +44,12 @@ struct SettingsPerformanceView: View {
                     }
                     .buttonStyle(.plain)
                     .font(.system(size: 14))
-                    .foregroundStyle(Color(white: 0.2))
+                    .foregroundStyle(.primary)
                 }
                 Text(viewModel.memoryHint)
                     .font(.system(size: 13))
-                    .foregroundStyle(Color(white: 0.55))
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 54, alignment: .topLeading)
             }
         }
         .padding(.horizontal, 18)

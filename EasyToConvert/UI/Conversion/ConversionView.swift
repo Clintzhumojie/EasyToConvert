@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppKit
 
 struct ConversionView: View {
     let viewModel: ConversionViewModel
@@ -42,6 +43,17 @@ struct ConversionView: View {
             if showsPreviewLoading {
                 previewLoadingOverlay
             }
+        }
+        .sheet(isPresented: Binding(
+            get: { viewModel.isShowingProgress },
+            set: { presented in
+                if !presented {
+                    viewModel.closeProgressDialog()
+                }
+            }
+        )) {
+            ConversionProgressView(viewModel: viewModel)
+                .interactiveDismissDisabled(!viewModel.isBatchFinished)
         }
     }
     
@@ -88,10 +100,20 @@ struct ConversionView: View {
 
             }
             Spacer()
+            if viewModel.showsSavedActions {
+                savedActions
+            } else {
             Button {
-                let folder = OutputFolderPicker.pickFolder()
+                guard let format = viewModel.selectedOutputFormat else { return }
+                guard let destinations = OutputSavePanel.chooseDestinations(
+                    for: viewModel.items.map(\.sourceURL),
+                    format: format
+                ) else {
+                    return
+                }
+                viewModel.beginProgress(destinations: destinations)
                 Task {
-                    await viewModel.convert(to: folder)
+                    await viewModel.convert(to: destinations)
                 }
             } label: {
                 HStack(spacing: 14) {
@@ -107,7 +129,45 @@ struct ConversionView: View {
             }
             .buttonStyle(.plain)
             .disabled(!viewModel.canStartConversion)
+            }
 
+        }
+    }
+    
+    private var savedActions: some View {
+        HStack(spacing: 8) {
+            Button {
+                viewModel.openSavedFolder()
+            } label: {
+                Image(systemName: "folder")
+                    .font(.system(size: 18, weight: .regular))
+                    .foregroundStyle(Color(red: 76/255, green: 155/255, blue: 103/255))
+                    .frame(width: 48, height: 48)
+                    .background(Color.white)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(Color(red: 76/255, green: 155/255, blue: 103/255), lineWidth: 1.5)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.text("conversion.openSavedFolder"))
+
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 16, weight: .semibold))
+                Text(L10n.text("conversion.saved"))
+                    .font(.system(size: 16, weight: .medium))
+            }
+            .foregroundStyle(Color(red: 76/255, green: 155/255, blue: 103/255))
+            .frame(width: 160, height: 48)
+            .background(Color.white)
+            .overlay {
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(Color(red: 76/255, green: 155/255, blue: 103/255), lineWidth: 1.5)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .allowsHitTesting(false)
         }
     }
     
@@ -116,10 +176,6 @@ struct ConversionView: View {
             isFormatMenuOpen.toggle()
         } label: {
             HStack(spacing: 0) {
-                Rectangle()
-                    .fill(Color.black.opacity(0.28))
-                    .frame(width: 1, height: 22)
-                    .padding(.leading, 16)
                 Spacer()
                 Text(viewModel.selectedTitle)
                     .font(.system(size: 16, weight: .medium))
@@ -222,7 +278,7 @@ struct ConversionView: View {
             return viewModel.isPreviewUpdating && !viewModel.isCropDragging
         }
         let showingComparison =
-            (viewModel.items.count == 1 && viewModel.selectedOutputFormat != nil)
+            (viewModel.items.count == 1 && viewModel.selectedOutputFormat != nil && !viewModel.isComparePreviewDismissed)
             || viewModel.isShowingListPreview
         return showingComparison
             && viewModel.isPreviewUpdating

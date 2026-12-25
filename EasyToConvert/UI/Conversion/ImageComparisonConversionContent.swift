@@ -16,7 +16,7 @@ struct ImageComparisonConversionContent: ContentProviding {
             return false
         }
         if viewModel.items.count == 1 {
-            return true
+            return !viewModel.isComparePreviewDismissed
         }
         
         return viewModel.isShowingListPreview && viewModel.items.count > 1
@@ -91,6 +91,11 @@ private struct ImageComparisonConversionView: View {
                         }
 
                         Rectangle()
+                            .fill(Color(white: 0.72))
+                            .frame(width: 4, height: rect.height)
+                            .position(x: rect.width * split, y: rect.height / 2)
+
+                        Rectangle()
                             .fill(Color.white)
                             .frame(width: 2, height: rect.height)
                             .position(x: rect.width * split, y: rect.height / 2)
@@ -112,6 +117,7 @@ private struct ImageComparisonConversionView: View {
 
                 comparisonLabels
                 cropButton
+                previewFileName
             }
             .frame(width: container.width, height: container.height)
             .contentShape(Rectangle())
@@ -155,6 +161,24 @@ private struct ImageComparisonConversionView: View {
             }
         )
     }
+    
+    private var previewFileName: some View {
+        Group {
+            if let name = viewModel.previewItem?.sourceURL.lastPathComponent {
+                Text(name)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.black.opacity(0.55))
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .padding(12)
+        .allowsHitTesting(false)
+    }
 
     private func displayedRect(imageSize: CGSize, in container: CGSize) -> CGRect {
         guard imageSize.width > 0, imageSize.height > 0,
@@ -190,7 +214,7 @@ private struct ImageComparisonConversionView: View {
                 labelText("\(L10n.text("conversion.after")) · \(sizeText(afterBytes)) · \(changeText(before: beforeBytes, after: afterBytes))")
             }
             Button {
-                viewModel.clearFiles()
+                viewModel.closeComparePreview()
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 11, weight: .semibold))
@@ -203,7 +227,7 @@ private struct ImageComparisonConversionView: View {
             .accessibilityLabel(L10n.text("conversion.close"))
             .highPriorityGesture(
                 TapGesture().onEnded {
-                    viewModel.clearFiles()
+                    viewModel.closeComparePreview()
                 }
             )
         }

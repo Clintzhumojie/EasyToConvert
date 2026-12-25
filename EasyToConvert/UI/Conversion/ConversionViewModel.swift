@@ -8,12 +8,17 @@
 import Foundation
 import Observation
 import CoreGraphics
+import AppKit
 
 @Observable
 final class ConversionViewModel {
     let catalog: FormatCatalog
     private(set) var selectedFormatID: String?
     private(set) var items: [ConversionItem] = []
+    private(set) var isShowingProgress = false
+    private(set) var isBatchFinished = false
+    private(set) var showsSavedActions = false
+    private(set) var savedFolder: URL?
     private(set) var compressionLevel = 0.0
     private(set) var isCompressionCustomized = false
     private(set) var previewURL: URL?
@@ -24,6 +29,7 @@ final class ConversionViewModel {
     private var hasManualFormatChoice = false
     private var manualFormatInputKey: String?
     private(set) var isShowingListPreview = false
+    private(set) var isComparePreviewDismissed = false
     private(set) var listPreviewIndex = 0
     private(set) var isCropping = false
     private(set) var isCropDragging = false
@@ -32,6 +38,7 @@ final class ConversionViewModel {
     private(set) var cropAspect: CropAspect = .free
     private(set) var isCropApplied = false
     private(set) var selectedIcoSize: IcoSize = .standard
+    private var isHandlingCompareClose = false
     
     
     init(
@@ -77,6 +84,9 @@ final class ConversionViewModel {
     }
     
     func selectFormat(id: String) {
+        if selectedFormatID != id {
+            clearSavedActions()
+        }
         selectedFormatID = id
         hasManualFormatChoice = true
         manualFormatInputKey = FormatRecommendation.inputKey(for: items.map(\.sourceURL))
@@ -106,18 +116,24 @@ final class ConversionViewModel {
     }
     
     func addFiles(_ urls: [URL]) {
+        let before = items.count
         for url in urls where ImageFileAccess.isImage(url) {
             if items.contains(where: { $0.sourceURL == url }) {
                 continue
             }
             items.append(ConversionItem(sourceURL:url))
         }
+        if items.count != before {
+            clearSavedActions()
+        }
         applyRecommendedFormatIfNeeded()
     }
     
     func clearFiles() {
         items.removeAll()
+        clearSavedActions()
         isShowingListPreview = false
+        isComparePreviewDismissed = false
         listPreviewIndex = 0
         isCropping = false
         isCropDragging = false
@@ -154,23 +170,89 @@ final class ConversionViewModel {
         }
     }
     
-    func convert(to outputFolder: URL?) async {
+    func beginProgress(destinations: [URL]) {
+        for index in items.indices {
+            items[index].status = .waiting
+            items[index].progress = 0
+        }
+        savedFolder = destinations.first?.deletingLastPathComponent()
+        isBatchFinished = false
+        showsSavedActions = false
+        isShowingProgress = true
+    }
+
+    func closeProgressDialog() {
+        guard isBatchFinished else { return }
+        isShowingProgress = false
+        showsSavedActions = true
+    }
+
+    func revealOutput(for item: ConversionItem) {
+        guard case .succeeded(let url) = item.status else { return }
+        NSWorkspace.shared.activateFileViewerSelecting([url])
+    }
+
+    func openSavedFolder() {
+        guard let savedFolder else { return }
+        NSWorkspace.shared.open(savedFolder)
+    }
+
+    private func clearSavedActions() {
+        showsSavedActions = false
+        savedFolder = nil
+    }
+
+    private func finishProgressIfNeeded() {
+        if isShowingProgress {
+            isBatchFinished = true
+        }
+    }
+
+    func convert(to destinations: [URL]) async {
         guard let format = selectedOutputFormat, !items.isEmpty else {
+            finishProgressIfNeeded()
+            return
+        }
+        guard destinations.count == items.count else {
+            finishProgressIfNeeded()
             return
         }
         let converter = converterFactory.makeConverter(for: format)
-        items = await batchConverter.convert(items: items,
-                                             converter: converter,
-                                             outputFolder: outputFolder,
-                                             format: format,
-                                             options: conversionOptions())
+        items = await batchConverter.convert(
+            items: items,
+            converter: converter,
+            destinations: destinations,
+            format: format,
+            options: conversionOptions()
+        ) { id, status, progress in
+            Task { @MainActor in
+                self.applyConversionUpdate(id: id, status: status, progress: progress)
+            }
+        }
+        isBatchFinished = true
+    }
+
+    private func applyConversionUpdate(id: UUID, status: ConversionStatus?, progress: Double?) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        if let status {
+            switch (items[index].status, status) {
+            case (.succeeded, .converting), (.failed, .converting),
+                 (.succeeded, .waiting), (.failed, .waiting):
+                break
+            default:
+                items[index].status = status
+            }
+        }
+        if let progress {
+            items[index].progress = max(items[index].progress, min(max(progress, 0), 1))
+        }
     }
     
     func updatePreview() async {
         previewGeneration += 1
         let generation = previewGeneration
         
-        guard items.count == 1 || isShowingListPreview,
+        guard (items.count == 1 && !isComparePreviewDismissed) || isShowingListPreview,
               let source = previewItem?.sourceURL,
               let format = selectedOutputFormat else {
             previewURL = nil
@@ -201,19 +283,56 @@ final class ConversionViewModel {
     
     func removeFiles(id: UUID) {
         items.removeAll {$0.id == id}
+        clearSavedActions()
+        if items.isEmpty {
+            isComparePreviewDismissed = false
+        }
         previewURL = nil
         previewGeneration += 1
         isPreviewUpdating = items.count == 1
     }
     
     func showComparePreview() {
-        guard items.count > 1, selectedOutputFormat != nil else {
+        showComparePreview(at: 0)
+    }
+
+    func showComparePreview(at index: Int) {
+        guard items.indices.contains(index), selectedOutputFormat != nil else {
             return
         }
-        listPreviewIndex = 0
+        if items.count == 1 {
+            isComparePreviewDismissed = false
+            previewURL = nil
+            isPreviewUpdating = true
+            return
+        }
+        listPreviewIndex = index
         isShowingListPreview = true
         previewURL = nil
         isPreviewUpdating = true
+    }
+    
+    func closeComparePreview() {
+        guard !isHandlingCompareClose else { return }
+        isHandlingCompareClose = true
+        Task { @MainActor in
+            isHandlingCompareClose = false
+        }
+
+        if isShowingListPreview, items.count > 1 {
+            if canShowNexPreView {
+                showNextPreview()
+            } else {
+                hideComparePreview()
+            }
+            return
+        }
+
+        isComparePreviewDismissed = true
+        isShowingListPreview = false
+        previewURL = nil
+        isPreviewUpdating = false
+        previewGeneration += 1
     }
     
     func hideComparePreview() {

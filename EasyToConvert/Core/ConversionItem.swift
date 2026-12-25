@@ -11,6 +11,7 @@ struct ConversionItem: Identifiable {
     let id = UUID()
     let sourceURL: URL
     var status: ConversionStatus = .waiting
+    var progress: Double = 0
 }
 
 

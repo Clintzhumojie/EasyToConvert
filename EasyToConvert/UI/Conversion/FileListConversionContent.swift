@@ -42,8 +42,8 @@ private struct FileListConversionView: View {
         
             ScrollView {
                 VStack(spacing: 0) {
-                    ForEach(viewModel.items) { item in
-                        fileRow(item)
+                    ForEach(Array(viewModel.items.enumerated()), id: \.element.id) { index, item in
+                        fileRow(item, index: index)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -52,17 +52,24 @@ private struct FileListConversionView: View {
                 viewModel.showComparePreview()
             } label: {
                 Text(L10n.text("conversion.comparePreview"))
-                    .font(.system(size: 14))
-                    .foregroundStyle(Color(white: 0.25))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Color(white: 0.2))
+                    .padding(.horizontal, 18)
+                    .frame(height: 32)
+                    .background(Color(white: 0.96))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color(white: 0.72), lineWidth: 1)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
             }
             .buttonStyle(.plain)
+            .padding(.bottom, 12)
 
         }
     }
     
-    private func fileRow(_ item: ConversionItem) -> some View {
+    private func fileRow(_ item: ConversionItem, index: Int) -> some View {
         HStack(spacing: 12) {
             thumbnail(for: item.sourceURL)
             Spacer(minLength: 8)
@@ -75,6 +82,22 @@ private struct FileListConversionView: View {
                 statusText(for: item.status)
             }
             Spacer(minLength: 8)
+            Button {
+                viewModel.showComparePreview(at: index)
+            } label: {
+                Text(L10n.text("conversion.preview"))
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Color(white: 0.2))
+                    .padding(.horizontal, 12)
+                    .frame(height: 28)
+                    .background(Color(white: 0.96))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 6)
+                            .stroke(Color(white: 0.72), lineWidth: 1)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+            }
+            .buttonStyle(.plain)
             Button {
                 viewModel.removeFiles(id: item.id)
             } label: {

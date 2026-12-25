@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppKit
 
 struct SettingsView: View {
     @State private var emptySettingsViewModel = EmptySettingsViewModel()
@@ -29,13 +30,15 @@ struct SettingsView: View {
             bottomBar
             
         }
+        .background(SettingsWindowSizeReset())
+
     }
     
     private var bottomBar: some View {
            HStack(spacing: 10) {
                Image(systemName: "character")
                    .font(.system(size: 16, weight: .medium))
-                   .foregroundStyle(Color(white: 0.2))
+                   .foregroundStyle(.primary)
                Picker(String(""), selection: languageBinding) {
                    ForEach(AppLanguage.allCases) { language in
                        Text(language.menuTitle).tag(language)
@@ -48,7 +51,7 @@ struct SettingsView: View {
                } label: {
                    Image(systemName: "circle.lefthalf.filled")
                        .font(.system(size: 16))
-                       .foregroundStyle(Color(white: 0.2))
+                       .foregroundStyle(.primary)
                }
                .buttonStyle(.plain)
                .help(L10n.text("settings.changeAppearance"))
@@ -56,7 +59,7 @@ struct SettingsView: View {
                } label: {
                    Text(L10n.text("settings.reportProblem"))
                        .font(.system(size: 14))
-                       .foregroundStyle(Color(white: 0.2))
+                       .foregroundStyle(.primary)
                }
                .buttonStyle(.plain)
                Spacer()
@@ -94,5 +97,40 @@ struct SettingsView: View {
     private var languageBinding: Binding<AppLanguage> {
         Binding(get: { languageSettings.selection },
                 set: {languageSettings.select($0)})
+    }
+    private struct SettingsWindowSizeReset: NSViewRepresentable {
+        func makeNSView(context: Context) -> NSView {
+            let view = NSView()
+            DispatchQueue.main.async {
+                guard let window = view.window else { return }
+                context.coordinator.observe(window)
+            }
+            return view
+        }
+
+        func updateNSView(_ nsView: NSView, context: Context) {}
+
+        func makeCoordinator() -> Coordinator { Coordinator() }
+
+        final class Coordinator {
+            private var token: NSObjectProtocol?
+
+            func observe(_ window: NSWindow) {
+                guard token == nil else { return }
+                token = NotificationCenter.default.addObserver(
+                    forName: NSWindow.willCloseNotification,
+                    object: window,
+                    queue: .main
+                ) { note in
+                    guard let window = note.object as? NSWindow else { return }
+                    var frame = window.frame
+                    let width: CGFloat = 680
+                    let height: CGFloat = 740
+                    frame.origin.y += frame.size.height - height
+                    frame.size = NSSize(width: width, height: height)
+                    window.setFrame(frame, display: false)
+                }
+            }
+        }
     }
 }
