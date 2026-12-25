@@ -1,25 +1,39 @@
 {
+  "formats": [
+    { "id": "jpg", "title": "JPG", "canInput": true, "canOutput": true },
+    { "id": "jpeg", "title": "JPEG", "canInput": true, "canOutput": true },
+    { "id": "png", "title": "PNG", "canInput": true, "canOutput": true },
+    { "id": "webp", "title": "WEBP", "canInput": true, "canOutput": true },
+    { "id": "gif", "title": "GIF", "canInput": true, "canOutput": true },
+    { "id": "bmp", "title": "BMP", "canInput": true, "canOutput": true },
+    { "id": "tiff", "title": "TIFF", "canInput": true, "canOutput": true },
+    { "id": "tif", "title": "TIF", "canInput": true, "canOutput": false },
+    { "id": "ico", "title": "ICO", "canInput": true, "canOutput": true },
+    { "id": "pcx", "title": "PCX", "canInput": true, "canOutput": false },
+    { "id": "tga", "title": "TGA", "canInput": true, "canOutput": false },
+    { "id": "avif", "title": "AVIF", "canInput": true, "canOutput": true },
+    { "id": "heic", "title": "HEIC", "canInput": true, "canOutput": false },
+    { "id": "heif", "title": "HEIF", "canInput": true, "canOutput": false },
+    { "id": "psd", "title": "PSD", "canInput": true, "canOutput": false }
+  ],
   "categories": [
     {
       "id": "image",
       "titleKey": "format.category.image",
-      "formats": [
-        { "id": "jpg", "title": "JPG" },
-        { "id": "jpeg", "title": "JPEG" },
-        { "id": "png", "title": "PNG" },
-        { "id": "webp", "title": "WEBP" },
-        { "id": "gif", "title": "GIF" },
-        { "id": "bmp", "title": "BMP" },
-        { "id": "tiff", "title": "TIFF" },
-        { "id": "ico", "title": "ICO" },
-        { "id": "pcx", "title": "PCX" },
-        { "id": "tga", "title": "TGA" },
-        { "id": "avif", "title": "AVIF" },
-        { "id": "pdf", "title": "PDF" },
-        { "id": "icns", "title": "ICNS" },
-        { "id": "psd", "title": "PSD" },
-        { "id": "svg", "title": "SVG" },
-        { "id": "svgz", "title": "SVGZ" },
+      "formats": ["jpg", "jpeg", "png", "webp", "gif", "bmp", "tiff", "ico", "avif"]
+    }
+  ],
+  "routes": [
+    {
+      "sources": [
+        "jpg", "png", "webp", "gif", "bmp", "tiff", "tif", "ico", "pcx", "tga",
+        "avif", "heic", "heif", "psd"
+      ],
+      "targets": [
+        "jpg", "png", "webp", "gif", "bmp", "tiff", "ico", "avif"
+      ],
+      "steps": [
+        { "tool": "magick", "output": "target" }
       ]
     }
   ]

@@ -164,7 +164,6 @@ final class ConversionViewModel {
                                              outputFolder: outputFolder,
                                              format: format,
                                              options: conversionOptions())
-
     }
     
     func updatePreview() async {

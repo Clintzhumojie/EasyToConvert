@@ -7,18 +7,22 @@
 
 import Foundation
 
-
 struct AppComposer {
     private let catalogLoader: FormatCatalogLoading
+
     init(catalogLoader: FormatCatalogLoading = BundleFormatCatalogLoader()) {
         self.catalogLoader = catalogLoader
     }
+
     func makeConversionViewModel() -> ConversionViewModel {
-        ConversionViewModel(catalog: catalogLoader.load(),
-                            converterFactory: ImageConverterFactory(),
-                            batchConverter: BatchConverter(namer: OutputFileNamer()))
+        let loaded = catalogLoader.load()
+        return ConversionViewModel(
+            catalog: loaded.catalog,
+            converterFactory: ImageConverterFactory(routes: loaded.routes),
+            batchConverter: BatchConverter(namer: OutputFileNamer())
+        )
     }
-    
+
     func makeToolSetupViewModel() -> ToolSetupViewModel {
         ToolSetupViewModel()
     }

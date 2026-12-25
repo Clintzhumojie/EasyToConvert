@@ -30,6 +30,8 @@ struct ImageComparisonConversionContent: ContentProviding {
 private struct ImageComparisonConversionView: View {
     let viewModel: ConversionViewModel
     @State private var split = 0.5
+    @State private var beforeImage: NSImage?
+    @State private var afterImage: NSImage?
 
     private var previewKey: String {
         let source = viewModel.previewItem?.sourceURL.path ?? ""
@@ -37,10 +39,16 @@ private struct ImageComparisonConversionView: View {
         return "\(source)|\(format)|\(viewModel.compressionLevel)|\(viewModel.isCompressionCustomized)|\(viewModel.items.count)|\(viewModel.selectedIcoSize.rawValue)"
     }
 
+    private var displayImageKey: String {
+        let source = viewModel.previewItem?.sourceURL.path ?? ""
+        let preview = viewModel.previewURL?.path ?? ""
+        return "\(source)|\(preview)"
+    }
+
     var body: some View {
         GeometryReader { geo in
             let container = geo.size
-            let before = image(at: viewModel.previewItem?.sourceURL)
+            let before = beforeImage
             let rect = displayedRect(imageSize: before?.size ?? container, in: container)
 
             ZStack {
@@ -73,7 +81,7 @@ private struct ImageComparisonConversionView: View {
                                 .scaledToFit()
                         }
 
-                        if let after = image(at: viewModel.previewURL) {
+                        if let after = afterImage {
                             previewImage(after)
                                 .frame(width: rect.width, height: rect.height)
                                 .mask(alignment: .trailing) {
@@ -119,6 +127,10 @@ private struct ImageComparisonConversionView: View {
             try? await Task.sleep(for: .milliseconds(180))
             guard !Task.isCancelled else { return }
             await viewModel.updatePreview()
+        }
+        .task(id: displayImageKey) {
+            beforeImage = image(at: viewModel.previewItem?.sourceURL)
+            afterImage = image(at: viewModel.previewURL)
         }
     }
     

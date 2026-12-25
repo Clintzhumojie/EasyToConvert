@@ -8,7 +8,7 @@
 import Foundation
 
 protocol FormatCatalogLoading {
-    func load() -> FormatCatalog
+    func load() -> LoadedFormatConfiguration
 }
 
 
